@@ -1,92 +1,88 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#071b35" />
-  <meta name="description" content="Simulador interactivo para comprender cómo una celda solar transforma la luz en corriente eléctrica." />
-  <title>Simulador solar | Photon Labs</title>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <link rel="stylesheet" href="simulador.css?v=2" />
-  <script src="simulador.js" defer></script>
-  <script src="page-transitions.js?v=2" defer></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b35">
+  <meta name="description" content="Experimenta con una celda solar y un panel ilustrativo. Cambia la luz, abre el circuito y descubre qué puede alimentar un sistema solar.">
+  <title>Laboratorio solar | Photon Labs</title>
+  <link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="styles.css?v=solar3"><link rel="stylesheet" href="simulador.css?v=solar3">
+  <script src="solar-model.js?v=solar3" defer></script><script src="simulador.js?v=solar3" defer></script><script src="page-transitions.js?v=solar3" defer></script>
 </head>
-<body>
-  <header class="header">
-    <div class="wrap nav">
-      <a href="index.html" class="brand" aria-label="Photon Labs, inicio"><span class="brand-icon">☀</span><span>PHOTON <b>LABS</b></span></a>
-      <nav aria-label="Navegación principal"><a href="index.html#proyecto">Proyecto</a><a href="#como-funciona">Cómo funciona</a><a href="#practica">Nuestra práctica</a></nav>
-      <a class="nav-cta" href="index.html">Inicio <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
+<body class="lab-page">
+  <a class="skip-link" href="#laboratorio">Saltar al laboratorio</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="sun-symbol" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="6"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6M5.4 5.4l4.2 4.2m12.8 12.8 4.2 4.2M5.4 26.6l4.2-4.2M22.4 9.6l4.2-4.2"/></g></symbol><pattern id="panel-cells" width="26" height="28" patternUnits="userSpaceOnUse"><rect width="26" height="28" fill="#a7b8c5"/><rect x="1" y="1" width="24" height="26" rx="3" fill="#164261"/><path d="M9 2v24m8-24v24" stroke="#6c94a6" stroke-width=".7"/></pattern></defs></svg>
+  <header class="topbar"><div class="nav-inner container"><a class="brand" href="index.html" aria-label="Photon Labs, inicio"><svg class="brand-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span class="brand-name">PHOTON <span>LABS</span></span></a><button class="mobile-menu" type="button" aria-controls="navigation" aria-expanded="false">Menú</button><nav class="nav-links" id="navigation" aria-label="Navegación principal"><a href="index.html#tecnologia">Cómo funciona</a><a href="index.html#paneles">Paneles</a><a href="index.html#cotizacion">Cotizador</a><a class="nav-contact" href="index.html">Volver al inicio</a></nav></div></header>
   <main>
-    <section class="sim-hero wrap">
-      <span class="eyebrow"><span class="dot"></span> EXPLORA LA ENERGÍA SOLAR · TE1020</span>
-      <h1>¿Puede este fotón encender <span>tu futuro?</span></h1>
-      <p>Cambia el color y la intensidad de la luz. Mira cómo la energía de la luz puede poner electrones en movimiento y producir electricidad.</p>
-    </section>
+    <section class="lab-intro container"><p class="eyebrow section-tag">Enciende tu curiosidad</p><h1>Un poco de luz.<br><span>Muchas cosas por descubrir.</span></h1><p>No necesitas saber de electricidad. Mueve un control y observa qué cambia.</p></section>
+    <div class="container" id="laboratorio">
+      <div class="lab-toolbar"><div class="lab-tabs" role="tablist" aria-label="Elige una experiencia"><button type="button" id="cellTab" role="tab" aria-selected="true" aria-controls="cellExperience" data-mode="celda">Dentro de una celda</button><button type="button" id="panelTab" role="tab" aria-selected="false" aria-controls="panelExperience" tabindex="-1" data-mode="panel">Un panel en acción</button></div><button type="button" class="button button-line" id="animationToggle" aria-pressed="false">Pausar animación</button></div>
 
-    <section class="sim-layout wrap" aria-label="Simulador de celda solar">
-      <div class="sim-card controls-card">
-        <div class="card-title"><div><span class="overline">TÚ CONTROLAS LA LUZ</span><h2>Prueba un fotón</h2></div><span class="sun-badge" aria-hidden="true">☀</span></div>
-        <label class="control-label" for="wavelengthRange"><span>Color de la luz</span><strong><span id="wavelengthValue">650</span> nm</strong></label>
-        <input class="spectrum-range" id="wavelengthRange" type="range" min="380" max="1200" value="650" aria-describedby="wavelengthHint" />
-        <div class="spectrum-labels"><span>Violeta</span><span>Rojo</span><span>Infrarrojo</span></div>
-        <p class="control-hint" id="wavelengthHint">El color indica la longitud de onda; “nm” es una medida de esa distancia.</p>
-        <label class="control-label load-label" for="lightRange"><span>Intensidad de luz</span><strong id="lightValue">75%</strong></label>
-        <input id="lightRange" type="range" min="0" max="100" value="75" aria-describedby="lightHint" />
-        <p class="control-hint" id="lightHint">Más intensidad significa más fotones llegando cada segundo.</p>
-        <div class="photon-facts" aria-live="polite">
-          <div><span>Energía de cada paquete de luz</span><strong><span id="photonEnergy">1.91</span> eV</strong></div>
-          <div><span>Mínimo para activar el silicio</span><strong>1.12 eV</strong></div>
-        </div>
-        <div class="threshold-message" id="thresholdMessage" role="status">Este fotón puede activar el silicio.</div>
-        <label class="control-label load-label" for="loadRange"><span>Carga conectada</span><strong><span id="loadValue">1000</span> Ω</strong></label>
-        <input id="loadRange" type="range" min="100" max="2000" value="1000" step="50" aria-describedby="loadHint" />
-        <p class="control-hint" id="loadHint">La carga representa el dispositivo que usa la energía.</p>
-        <div class="readings" aria-live="polite">
-          <div class="reading"><span>Voltaje</span><strong><span id="voltageValue">—</span><small> V</small></strong></div>
-          <div class="reading"><span>Corriente</span><strong><span id="currentValue">—</span><small> mA</small></strong></div>
-          <div class="reading power-reading"><span>Potencia estimada</span><strong><span id="powerValue">—</span><small> mW</small></strong></div>
-        </div>
-        <p class="model-note">Este modelo simplifica el comportamiento de una celda de silicio. El voltaje es el “empuje” eléctrico; la corriente es el flujo de electricidad. Los valores reales cambian según el panel y las condiciones.</p>
-      </div>
-
-      <div class="sim-card diagram-card">
-        <div class="card-title"><div><span class="overline">CELDA FOTOVOLTAICA</span><h2>De fotón a electricidad</h2></div><span class="live-indicator" id="sceneStatus"><i></i> Fotón activo</span></div>
-        <div class="cell-scene" id="cellScene" data-light="75" data-threshold="met" data-circuit="closed">
-          <div class="sun-rays" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
-          <div class="photon-label" id="photonLabel">Fotones · 650 nm</div>
-          <div class="beam" aria-hidden="true"><span class="beam-photon">●</span><span class="beam-photon">●</span><span class="beam-photon">●</span><span class="beam-photon">●</span><span class="beam-photon">●</span></div>
-          <div class="cell-stack" aria-label="Esquema de capas de una celda fotovoltaica">
-            <div class="cell-layer top-layer"><span>Contacto frontal</span><b>−</b></div>
-            <div class="cell-layer n-layer"><span>Silicio tipo N</span><b class="electron">e⁻</b></div>
-            <div class="junction"><span>Unión P–N · campo eléctrico</span><i></i></div>
-            <div class="cell-layer p-layer"><span>Silicio tipo P</span><b class="hole">h⁺</b></div>
-            <div class="cell-layer bottom-layer"><span>Contacto posterior</span><b>+</b></div>
+      <!-- Cada modo conserva sus propios valores; las escalas no se mezclan. -->
+      <section class="lab-experience" id="cellExperience" role="tabpanel" aria-labelledby="cellTab">
+        <div class="experience-heading"><div><span class="scale-tag cell-tag">Una celda didáctica · resultados en mW</span><h2>Así comienza la electricidad.</h2></div><button class="button button-line reset-button" type="button" id="resetCell">Reiniciar celda</button></div>
+        <div class="lab-grid">
+          <div class="lab-visual">
+            <div class="cell-scene" id="cellScene" data-active="true" data-closed="true" role="img" aria-label="La luz llega al silicio, las cargas se separan y recorren el circuito hasta una carga ilustrada.">
+              <div class="cell-sun" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#sun-symbol"/></svg></div><p class="sun-note" id="photonLabel">Luz llegando a la celda</p>
+              <div class="photon-stream" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="material-stack"><div class="material glass-layer">La luz atraviesa el vidrio</div><div class="material n-material"><span>Silicio</span><b class="charge electron">−</b></div><div class="material junction-material"><span>Las cargas se separan</span></div><div class="material p-material"><span>Silicio</span><b class="charge hole">+</b></div><div class="material contact-material">Contactos eléctricos</div></div>
+              <div class="cell-circuit" aria-hidden="true"><span class="moving-charge"></span><div class="circuit-break"></div><div class="illustrated-lamp"><svg viewBox="0 0 64 76"><path d="M20 53c0-9-12-12-12-27a24 24 0 0 1 48 0c0 15-12 18-12 27Z" fill="currentColor"/><path d="M21 61h22m-18 8h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div></div>
+              <div class="circuit-state" id="circuitState">Circuito cerrado</div><p class="visual-footnote">Esquema de funcionamiento. La lámpara representa una carga.</p>
+            </div>
+            <div class="lab-legend"><span><i class="legend-light"></i> Luz</span><span><i class="legend-charge"></i> Cargas eléctricas</span><span><i class="legend-material"></i> Silicio</span></div>
+            <div class="observation" role="status" aria-live="polite" aria-atomic="true"><span>Lo que estás viendo</span><p id="cellObservation">La luz activa las cargas. El circuito cerrado permite que circule corriente.</p></div>
           </div>
-          <div class="circuit-line"><span class="flow-dot"></span><span class="load-symbol" id="loadSymbol"><span class="load-bulb">✦</span><small>CARGA</small></span><span class="circuit-caption" id="circuitCaption">Cargas en movimiento · circuito cerrado</span></div>
+          <div class="lab-controls">
+            <h3>Empieza por la luz.</h3><p class="control-intro">Mueve el control y mira la celda.</p>
+            <div class="range-heading"><label for="cellLight">Cantidad de luz</label><output id="cellLightValue" for="cellLight">80 %</output></div><input id="cellLight" type="range" min="0" max="100" value="80" aria-describedby="cellLightHint"><p class="range-hint" id="cellLightHint">Más luz: más fotones llegando cada segundo.</p>
+            <button type="button" class="circuit-toggle" id="circuitToggle" aria-pressed="true"><span class="switch-track" aria-hidden="true"><i></i></span><span id="circuitButtonText">Abrir circuito</span></button>
+            <p class="range-hint">Al abrirlo, la corriente se detiene. Puede seguir habiendo voltaje.</p>
+            <div class="challenge-group"><p>Prueba algo</p><div><button type="button" class="challenge-button" id="darkChallenge">Quitar toda la luz</button><button type="button" class="challenge-button" id="openChallenge">Abrir el circuito</button></div></div>
+            <div class="readings"><div><span>Voltaje</span><strong><span id="voltageValue">0.00</span> <small>V</small></strong><p>El “empuje” eléctrico</p></div><div><span>Corriente</span><strong><span id="currentValue">0.00</span> <small>mA</small></strong><p>Las cargas que circulan</p></div><div class="reading-wide"><span>Potencia de esta celda</span><strong><span id="cellPowerValue">0.00</span> <small>mW</small></strong></div></div>
+            <p class="scale-explanation">Esta celda ficticia produce una potencia pequeña. <strong>1,000 mW equivalen a 1 W.</strong> Explora el otro modo para ver un panel completo.</p>
+            <details class="advanced"><summary>Quiero explorar un poco más</summary><div class="advanced-content">
+              <div class="range-heading"><label for="wavelengthRange">Longitud de onda</label><output id="wavelengthValue" for="wavelengthRange">550 nm</output></div><input id="wavelengthRange" class="spectrum-range" type="range" min="380" max="1250" value="550" step="1"><p class="range-hint" id="wavelengthHint">Cada color lleva distinta energía por fotón. El infrarrojo es invisible.</p>
+              <div class="photon-info"><p>Energía del fotón <strong id="photonEnergy">2.25 eV</strong></p><p>Umbral del silicio <strong>1.12 eV</strong></p></div>
+              <div class="range-heading"><label for="loadRange">Resistencia del dispositivo</label><output id="loadValue" for="loadRange">20 Ω</output></div><input id="loadRange" type="range" min="5" max="100" value="20" step="1"><p class="range-hint">La resistencia cambia cómo se reparten el voltaje y la corriente.</p>
+              <p class="model-assumptions">Modelo lineal de una celda ficticia: hasta 0.60 V sin carga y 40 mA en cortocircuito. Sirve para explorar relaciones; no reproduce una curva de fabricante ni las mediciones de la práctica. Este modo usa luz de una sola longitud de onda; el sol contiene muchas.</p>
+            </div></details>
+          </div>
         </div>
-        <div class="scene-actions"><button class="switch-button" id="circuitToggle" type="button" aria-pressed="true"><span aria-hidden="true">⏻</span><span id="switchText">Abrir circuito</span></button><p>Prueba abrirlo: el voltaje permanece, pero la corriente deja de circular.</p></div>
-        <div class="legend"><span><i class="legend-photon"></i> Fotón</span><span><i class="legend-electron"></i> Electrón (−)</span><span><i class="legend-hole"></i> Hueco (+)</span></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section wrap" id="como-funciona">
-      <div class="section-heading"><span class="overline">EFECTO FOTOVOLTAICO</span><h2>¿Qué ocurre cuando llega la luz?</h2><p>La celda no almacena la luz: convierte parte de su energía en movimiento ordenado de cargas.</p></div>
-      <div class="steps science-steps">
-        <article><span>01</span><h3>La luz llega</h3><p>La luz está formada por pequeños paquetes llamados <b>fotones</b>. Cada uno lleva energía.</p></article>
-        <article><span>02</span><h3>La celda activa las cargas</h3><p>Si un fotón tiene suficiente energía, libera un electrón y deja un espacio llamado <b>hueco</b>. La celda los separa.</p></article>
-        <article><span>03</span><h3>La electricidad fluye</h3><p>Al cerrar el circuito, los electrones viajan por el cable. Ese flujo es la corriente que puede usar un aparato.</p></article>
-      </div>
-      <aside class="concept-note"><strong>¿Cómo se llama este proceso?</strong><p>Cuando la luz entrega energía a los electrones ocurre el <b>efecto fotoeléctrico</b>. Dentro de una celda solar, el material separa las cargas y genera electricidad: eso se llama <b>efecto fotovoltaico</b>.</p><details class="more-science"><summary>Ver la explicación con más detalle</summary><p>La energía se estima con E = 1240 ÷ λ. En esta fórmula, λ es el color de la luz medido en nanómetros (nm), y eV es una unidad para medir energía. El silicio necesita al menos 1.12 eV para liberar una carga.</p></details></aside>
-    </section>
-
-    <section class="scale-band"><div class="wrap"><div class="section-heading"><span class="overline">DE UNA CELDA A TU HOGAR</span><h2>Una celda es el comienzo.</h2><p>Los sistemas solares comerciales conectan muchas celdas para generar energía a una escala útil.</p></div><div class="scale-steps"><article><span>01</span><b class="scale-icon">▦</b><h3>Celda</h3><p>El silicio convierte la luz en corriente eléctrica.</p></article><article><span>02</span><b class="scale-icon">▤</b><h3>Módulo solar</h3><p>Muchas celdas trabajan juntas dentro de un panel.</p></article><article><span>03</span><b class="scale-icon">⌂</b><h3>Sistema para tu espacio</h3><p>Varios módulos se integran para aprovechar la energía del sol.</p></article></div></div></section>
-
-    <section class="practice-band" id="practica"><div class="wrap practice-inner"><div><span class="overline">DE LA PRÁCTICA AL SIMULADOR</span><h2>Medimos una celda real con el multímetro.</h2><p>Registramos el voltaje con el multímetro en modo voltímetro y la corriente en modo amperímetro. Son lecturas de configuraciones distintas; cambian con la luz, el ángulo, la temperatura y la conexión.</p></div><div class="practice-readings"><div><span>Voltaje observado</span><strong>9.17 <small>V DC</small></strong></div><div><span>Corriente observada</span><strong>9 <small>mA DC</small></strong></div><small>Resultados de la práctica del equipo; no son una sola medición simultánea.</small></div></div></section>
+      <section class="lab-experience" id="panelExperience" role="tabpanel" aria-labelledby="panelTab" hidden>
+        <div class="experience-heading"><div><span class="scale-tag panel-tag">Panel ilustrativo de 400 W · resultados en W y Wh</span><h2>Encuentra el mejor sol.</h2></div><button class="button button-line reset-button" type="button" id="resetPanel">Reiniciar panel</button></div>
+        <div class="lab-grid">
+          <div class="lab-visual">
+            <div class="system-scene" id="systemScene" data-producing="true" data-enough="true">
+              <svg viewBox="0 0 620 390" role="img" aria-labelledby="systemTitle systemDesc"><title id="systemTitle">Del panel al hogar</title><desc id="systemDesc">La luz llega a un panel; su electricidad pasa por un inversor y alimenta un equipo ilustrativo.</desc><defs><clipPath id="panelClip"><path d="M61 163 220 118 277 207 115 252Z"/></clipPath></defs>
+                <circle class="system-halo" cx="452" cy="103" r="85" fill="#f2b54418"/><g class="system-sun"><circle cx="452" cy="103" r="31" fill="#f2b544"/><g stroke="#f2b544" stroke-width="3" stroke-linecap="round"><path d="M452 52V42m0 112v10M401 103h-10m112 0h10M416 67l-8-8m80 80 8 8m-80-8-8 8m80-80 8-8"/></g></g>
+                <path class="system-ray" d="M413 130 240 167M424 146 250 185" fill="none" stroke="#f2b544" stroke-width="2" stroke-dasharray="6 8"/>
+                <ellipse cx="178" cy="290" rx="134" ry="18" fill="#081a2c"/><ellipse cx="466" cy="306" rx="120" ry="19" fill="#081a2c"/>
+                <g class="panel-drawing"><path d="M106 247v40m127-61v49m-126-7 125-29" stroke="#79939e" stroke-width="7"/><path d="M61 163 220 118 277 207 115 252Z" fill="url(#panel-cells)" stroke="#b9cdd4" stroke-width="6"/><rect id="panelShade" x="57" y="110" width="0" height="150" fill="#020d1d" fill-opacity=".85" clip-path="url(#panelClip)"/></g>
+                <path class="system-wire" d="M194 272v43h118v-75m51 0v76h96v-39" fill="none" stroke="#73c6b6" stroke-width="3"/>
+                <g><rect x="294" y="210" width="70" height="70" rx="12" fill="#d7e4df"/><rect x="307" y="222" width="44" height="18" rx="4" fill="#071b35"/><path class="inverter-wave" d="M312 232q5-11 10 0t10 0t10 0" fill="none" stroke="#73c6b6" stroke-width="2"/><path d="M310 253h38m-38 7h38" stroke="#8ba6a6" stroke-width="2"/></g>
+                <g><path d="m388 225 80-58 91 58v67l-91 27-80-27Z" fill="#d6e3dc"/><path d="m468 167 91 58v67l-91 27Z" fill="#9bb9b3"/><path d="m377 226 91-67 101 68" fill="none" stroke="#b8a7d8" stroke-width="12" stroke-linejoin="round"/><path d="M405 239h40v35h-40Z" class="house-window" fill="#f2b544"/><path d="m489 239 27-8v31l-27 8Z" class="house-window" fill="#f2b544"/><path d="M420 239v35m-15-18h40" stroke="#617f7a" stroke-width="3"/></g>
+              </svg>
+              <div class="system-labels"><span>Panel solar</span><span>Inversor</span><span>Tu espacio</span></div>
+            </div>
+            <div class="observation" role="status" aria-live="polite" aria-atomic="true"><span>Lo que estás viendo</span><p id="panelObservation">La luz llega al panel. El inversor adapta la electricidad para el equipo.</p></div>
+            <div class="appliance-area"><h3>Compáralo con un equipo.</h3><p>Consumos de ejemplo, no especificaciones de un producto.</p><div class="appliances" role="group" aria-label="Equipo de comparación"><button type="button" data-watts="10" aria-pressed="false">Lámpara <span>10 W</span></button><button type="button" data-watts="60" aria-pressed="true">Laptop <span>60 W</span></button><button type="button" data-watts="50" aria-pressed="false">Ventilador <span>50 W</span></button></div><p class="appliance-result" id="applianceResult" role="status">Elige un equipo para comparar.</p><p class="range-hint">Es una comparación de potencia. Un sistema real necesita equipos compatibles, protecciones y un diseño adecuado.</p></div>
+          </div>
+          <div class="lab-controls">
+            <h3>Prueba distintas condiciones.</h3>
+            <div class="range-heading"><label for="panelLight">Cantidad de sol</label><output id="panelLightValue" for="panelLight">80 %</output></div><input type="range" id="panelLight" min="0" max="100" value="80"><p class="range-hint">100 % representa la condición de referencia del modelo.</p>
+            <div class="range-heading"><label for="panelAngle">Ángulo respecto al sol</label><output id="panelAngleValue" for="panelAngle">0°</output></div><input type="range" id="panelAngle" min="0" max="90" value="0"><p class="range-hint">0°: luz de frente al panel. 90°: luz que pasa de lado.</p>
+            <div class="range-heading"><label for="panelShadow">Parte sombreada</label><output id="panelShadowValue" for="panelShadow">0 %</output></div><input type="range" id="panelShadow" min="0" max="100" value="0"><p class="range-hint">Aquí la pérdida es proporcional. La sombra real puede causar una reducción mayor.</p>
+            <div class="readings"><div><span>Sale del panel</span><strong><span id="dcPower">320</span> <small>W</small></strong><p>Corriente continua</p></div><div><span>Tras el inversor</span><strong><span id="acPower">288</span> <small>W</small></strong><p>Potencia disponible</p></div></div>
+            <div class="energy-block"><div class="range-heading"><label for="panelHours">Horas a esta potencia</label><output id="panelHoursValue" for="panelHours">4 h</output></div><input type="range" id="panelHours" min="0" max="8" step=".5" value="4"><p class="energy-result"><strong id="energyValue">1,152</strong> Wh <span>de energía estimada</span></p><p class="range-hint">Supone que las condiciones se mantienen durante ese tiempo.</p></div>
+            <details class="advanced"><summary>¿Qué significan W y Wh?</summary><div class="advanced-content"><p><strong>W es potencia:</strong> qué tan rápido se produce o usa energía en este momento.</p><p><strong>Wh es energía:</strong> la cantidad acumulada durante un tiempo. Un equipo de 100 W durante dos horas consume 200 Wh.</p><p class="model-assumptions">Panel ficticio de 400 W. Producción proporcional al sol, al coseno del ángulo y al área sin sombra. Inversor con eficiencia fija del 90 %. No incluye temperatura, pérdidas adicionales, baterías ni cambios del clima. No es una cotización ni una predicción de una instalación real.</p></div></details>
+          </div>
+        </div>
+      </section>
+      <section class="lab-learning"><div><p class="eyebrow section-tag">La idea que conecta todo</p><h2>La celda convierte.<br>El sistema lo hace útil.</h2><p>La luz entrega energía al material. Las cargas se separan y, con un circuito cerrado, pueden circular. Eso es el efecto fotovoltaico.</p></div><div class="learning-details"><details><summary>¿Es lo mismo que el efecto fotoeléctrico?</summary><p>Son fenómenos relacionados. En una celda solar, la luz genera cargas móviles dentro del semiconductor y la estructura de la celda ayuda a separarlas. Ese aprovechamiento para producir electricidad se llama efecto fotovoltaico.</p></details><details><summary>¿Qué observamos en la práctica?</summary><p>Con el multímetro se observaron 9.17 V y 9 mA en configuraciones distintas. No son una lectura simultánea, así que no se combinan para calcular una potencia medida. Las simulaciones de esta página son ilustrativas y no están calibradas con esos datos.</p></details><details><summary>¿Una celda puede alimentar mi casa?</summary><p>Una celda es una parte pequeña. Un panel une muchas celdas y un sistema puede reunir varios paneles, un inversor y otros componentes. Lo que puede alimentar depende de su diseño, del consumo y de las condiciones de luz.</p></details><a class="text-link" href="https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics" target="_blank" rel="noopener noreferrer">Consulta la explicación científica</a></div></section>
+      <div class="lab-end"><p>Sigue explorando a tu ritmo.</p><a class="button button-gold" href="index.html">Volver al inicio</a></div>
+    </div>
   </main>
-  <footer><div class="wrap footer-inner"><div><strong>PHOTON <span>LABS</span></strong><p>Proyecto académico de Análisis de Circuitos Eléctricos · TE1020</p></div><div class="footer-right"><strong>A01744478</strong><small>© 2026 · Proyecto académico independiente basado en el caso Photon Labs.</small></div></div></footer>
+  <footer class="footer"><div class="container footer-inner"><a class="brand" href="index.html"><svg class="brand-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span class="brand-name">PHOTON <span>LABS</span></span></a><p>© 2026 · Proyecto académico TE1020 · A01744478</p></div></footer>
 </body>
 </html>

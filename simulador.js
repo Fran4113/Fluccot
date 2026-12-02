@@ -1,103 +1,102 @@
-const wavelengthRange = document.querySelector("#wavelengthRange");
-const lightRange = document.querySelector("#lightRange");
-const loadRange = document.querySelector("#loadRange");
-const scene = document.querySelector("#cellScene");
-const circuitToggle = document.querySelector("#circuitToggle");
-let circuitClosed = true;
-
-function updateSimulation() {
-  const wavelengthNm = Number(wavelengthRange.value);
-  const lightPercent = Number(lightRange.value);
-  const loadOhms = Number(loadRange.value);
-  const light = lightPercent / 100;
-  const photonEnergyEv = 1240 / wavelengthNm;
-  const siliconBandGapEv = 1.12;
-  const photonCanActivateSilicon = photonEnergyEv >= siliconBandGapEv;
-  const activeLight = photonCanActivateSilicon ? light : 0;
-
-  // Modelo didáctico: la intensidad cambia la corriente y la carga cambia el punto de operación.
-  const openCircuitVoltage = activeLight > 0
-    ? 9.17 * (0.8 + 0.2 * (Math.log1p(activeLight * 9) / Math.log(10)))
-    : 0;
-  const shortCircuitCurrent = 0.009 * activeLight;
-  const internalResistance = shortCircuitCurrent > 0 ? openCircuitVoltage / shortCircuitCurrent : Infinity;
-  const voltage = !circuitClosed
-    ? openCircuitVoltage
-    : internalResistance === Infinity
-      ? 0
-      : openCircuitVoltage * loadOhms / (loadOhms + internalResistance);
-  const currentAmps = circuitClosed && loadOhms > 0 ? voltage / loadOhms : 0;
-  const currentMilliAmps = currentAmps * 1000;
-  const powerMilliWatts = voltage * currentMilliAmps;
-
-  document.querySelector("#wavelengthValue").textContent = wavelengthNm;
-  document.querySelector("#lightValue").textContent = `${lightPercent}%`;
-  document.querySelector("#loadValue").textContent = loadOhms;
-  document.querySelector("#photonEnergy").textContent = photonEnergyEv.toFixed(2);
-  document.querySelector("#voltageValue").textContent = voltage.toFixed(2);
-  document.querySelector("#currentValue").textContent = currentMilliAmps.toFixed(2);
-  document.querySelector("#powerValue").textContent = powerMilliWatts.toFixed(2);
-  document.querySelector("#photonLabel").textContent = `Fotones · ${wavelengthNm} nm`;
-
-  scene.dataset.light = lightPercent;
-  scene.dataset.threshold = photonCanActivateSilicon ? "met" : "below";
-  scene.dataset.circuit = circuitClosed ? "closed" : "open";
-  scene.style.setProperty("--ray-alpha", String(light * 0.9));
-  scene.style.setProperty("--light-level", String(light));
-  scene.style.setProperty("--photon-speed", `${(3 - light * 2.3).toFixed(2)}s`);
-  const photonHue = Math.max(0, Math.min(270, 270 - ((wavelengthNm - 380) / (1200 - 380)) * 270));
-  scene.style.setProperty("--photon-color", wavelengthNm > 1107 ? "#b8c6d4" : `hsl(${photonHue} 88% 62%)`);
-  scene.style.setProperty("--bulb-glow", String(Math.min(1, Math.max(0, (voltage - 1.5) / 4))));
-
-  const thresholdMessage = document.querySelector("#thresholdMessage");
-  const sceneStatus = document.querySelector("#sceneStatus");
-  const circuitCaption = document.querySelector("#circuitCaption");
-  const switchText = document.querySelector("#switchText");
-  const loadSymbol = document.querySelector("#loadSymbol");
-
-  if (!photonCanActivateSilicon) {
-    thresholdMessage.textContent = "Este color de luz no aporta energía suficiente para liberar electrones.";
-    thresholdMessage.dataset.state = "inactive";
-    sceneStatus.innerHTML = "<i></i> Energía insuficiente";
-  } else if (lightPercent === 0) {
-    thresholdMessage.textContent = "Aumenta la intensidad para enviar fotones a la celda.";
-    thresholdMessage.dataset.state = "inactive";
-    sceneStatus.innerHTML = "<i></i> Sin iluminación";
-  } else {
-    thresholdMessage.textContent = "¡Sí! Este paquete de luz puede poner una carga en movimiento.";
-    thresholdMessage.dataset.state = "active";
-    sceneStatus.innerHTML = "<i></i> Fotón absorbido";
+/* Interacciones del laboratorio. Cada experiencia usa su propio modelo y estado. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const defaults = { mode:'celda', cell:{light:80,wavelength:550,load:20,closed:true}, panel:{light:80,angle:0,shade:0,hours:4,watts:60}, paused:false };
+  let state = structuredClone(defaults);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('photon-lab-v3') || 'null');
+    if (saved) {
+      const clamp=SolarModel.clamp;
+      state.cell={light:clamp(saved.cell?.light??80,0,100),wavelength:clamp(saved.cell?.wavelength??550,380,1250),load:clamp(saved.cell?.load??20,5,100),closed:saved.cell?.closed!==false};
+      state.panel={light:clamp(saved.panel?.light??80,0,100),angle:clamp(saved.panel?.angle??0,0,90),shade:clamp(saved.panel?.shade??0,0,100),hours:clamp(saved.panel?.hours??4,0,8),watts:[10,50,60].includes(saved.panel?.watts)?saved.panel.watts:60};
+      state.mode=saved.mode==='panel'?'panel':'celda'; state.paused=!!saved.paused;
+    }
+  } catch {}
+  const save = () => { try { sessionStorage.setItem('photon-lab-v3',JSON.stringify(state)); } catch {} };
+  const number = value => new Intl.NumberFormat('es-MX',{maximumFractionDigits:1}).format(value);
+  let cellAnnouncement,panelAnnouncement;
+  function announce(id,text) {
+    const update=()=>{if($(id).textContent!==text)$(id).textContent=text;};
+    if(id==='cellObservation'){clearTimeout(cellAnnouncement);cellAnnouncement=setTimeout(update,160);}
+    else{clearTimeout(panelAnnouncement);panelAnnouncement=setTimeout(update,160);}
   }
-
-  if (circuitClosed) {
-    switchText.textContent = "Abrir circuito";
-    circuitCaption.textContent = photonCanActivateSilicon && lightPercent > 0
-      ? "Electrones en movimiento · circuito cerrado"
-      : "Sin cargas en movimiento";
-    loadSymbol.classList.toggle("is-lit", currentMilliAmps > 0 && voltage > 1.5);
-  } else {
-    switchText.textContent = "Cerrar circuito";
-    circuitCaption.textContent = "Circuito abierto · no circula corriente";
-    loadSymbol.classList.remove("is-lit");
+  const photons=[...document.querySelectorAll('.photon-stream i')]; photons.forEach((item,i)=>item.style.setProperty('--i',i));
+  function lightColor(wavelength) {
+    if(wavelength>=780)return '#c9bfdd';
+    const stops=[[380,275],[450,235],[495,185],[550,105],[590,45],[650,0],[779,0]];
+    for(let i=1;i<stops.length;i++)if(wavelength<=stops[i][0]){const [a,h1]=stops[i-1],[b,h2]=stops[i];return `hsl(${h1+(h2-h1)*(wavelength-a)/(b-a)} 80% 65%)`;}
+    return '#f2b544';
   }
-
-  circuitToggle.setAttribute("aria-pressed", String(circuitClosed));
-  document.querySelector("#lightHint").textContent = lightPercent === 0
-    ? "Sin fotones, no se generan pares electrón-hueco."
-    : `Llegan más fotones por segundo al ${lightPercent}% de intensidad.`;
-
-  const lightFill = lightPercent;
-  lightRange.style.background = `linear-gradient(90deg, #ffbb0b ${lightFill}%, #e7edf3 ${lightFill}%)`;
-  const loadFill = ((loadOhms - Number(loadRange.min)) / (Number(loadRange.max) - Number(loadRange.min))) * 100;
-  loadRange.style.background = `linear-gradient(90deg, #ffbb0b ${loadFill}%, #e7edf3 ${loadFill}%)`;
-  wavelengthRange.style.background = "linear-gradient(90deg, #7b4ce2 0%, #4c8cf5 17%, #4dbd7e 34%, #d9d84b 52%, #f6a83f 70%, #e75b54 84%, #8e5b77 100%)";
-}
-
-wavelengthRange.addEventListener("input", updateSimulation);
-lightRange.addEventListener("input", updateSimulation);
-loadRange.addEventListener("input", updateSimulation);
-circuitToggle.addEventListener("click", () => {
-  circuitClosed = !circuitClosed;
-  updateSimulation();
-});
-updateSimulation();
+  function updateCell() {
+    const result=SolarModel.cell(state.cell),scene=$('cellScene');
+    $('cellLightValue').textContent=`${state.cell.light} %`;
+    $('wavelengthValue').textContent=`${state.cell.wavelength} nm`;
+    $('loadValue').textContent=`${state.cell.load} Ω`;
+    $('photonEnergy').textContent=`${result.energy.toFixed(2)} eV`;
+    $('voltageValue').textContent=result.voltage.toFixed(2);
+    $('currentValue').textContent=result.currentMilliAmps.toFixed(2);
+    $('cellPowerValue').textContent=result.powerMilliWatts.toFixed(2);
+    scene.dataset.active=String(result.activated);scene.dataset.closed=String(state.cell.closed);
+    scene.style.setProperty('--light-opacity',String(.12+state.cell.light/100*.88));
+    scene.style.setProperty('--photon-color',lightColor(state.cell.wavelength));
+    photons.forEach((photon,i)=>{photon.hidden=i>=Math.ceil(state.cell.light/100*photons.length);});
+    $('circuitToggle').setAttribute('aria-pressed',String(state.cell.closed));
+    $('circuitButtonText').textContent=state.cell.closed?'Abrir circuito':'Cerrar circuito';
+    $('circuitState').textContent=state.cell.closed?'Circuito cerrado':'Circuito abierto: la corriente se detiene';
+    $('photonLabel').textContent=state.cell.light===0?'No llega luz':state.cell.wavelength>=780?'Luz infrarroja · representada para verla':'Luz llegando a la celda';
+    let explanation;
+    if(state.cell.light===0)explanation='Sin luz, este modelo no produce voltaje ni corriente. Aumenta la luz para volver a activarlo.';
+    else if(!result.activated)explanation='Llegan fotones, pero cada uno tiene menos energía que el umbral del silicio. En este modelo no se generan cargas móviles.';
+    else if(!state.cell.closed)explanation='El circuito está abierto: no circula corriente. La celda iluminada conserva voltaje entre sus contactos.';
+    else explanation=`La luz activa las cargas y el circuito permite que circulen. Esta celda entrega ${result.powerMilliWatts.toFixed(2)} mW al dispositivo del modelo.`;
+    announce('cellObservation',explanation);save();
+  }
+  function updatePanel() {
+    const result=SolarModel.panel(state.panel),scene=$('systemScene');
+    $('panelLightValue').textContent=`${state.panel.light} %`;
+    $('panelAngleValue').textContent=`${state.panel.angle}°`;
+    $('panelShadowValue').textContent=`${state.panel.shade} %`;
+    $('panelHoursValue').textContent=`${number(state.panel.hours)} h`;
+    $('dcPower').textContent=number(result.dc);$('acPower').textContent=number(result.ac);$('energyValue').textContent=number(result.energyWh);
+    scene.dataset.producing=String(result.dc>0);scene.dataset.enough=String(result.sufficient);
+    scene.style.setProperty('--sun-opacity',String(.08+state.panel.light/100*.92));
+    scene.style.setProperty('--panel-tilt',`${state.panel.angle*.13}deg`);
+    $('panelShade').setAttribute('width',String(225*state.panel.shade/100));
+    document.querySelectorAll('[data-watts]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.watts)===state.panel.watts)));
+    const names={10:'la lámpara',60:'la laptop',50:'el ventilador'};
+    $('applianceResult').textContent=result.sufficient?`La potencia estimada alcanza para ${names[state.panel.watts]} de ${state.panel.watts} W en estas condiciones.`:`La potencia estimada no alcanza para ${names[state.panel.watts]} de ${state.panel.watts} W en estas condiciones.`;
+    $('applianceResult').dataset.enough=String(result.sufficient);
+    let text=result.dc===0?'En estas condiciones el panel no entrega potencia. Prueba más luz, menos sombra o que la luz llegue de frente.':`El panel entrega ${number(result.dc)} W. Después del inversor quedan ${number(result.ac)} W para comparar con el equipo.`;
+    announce('panelObservation',text);save();
+  }
+  const cellInputs={cellLight:'light',wavelengthRange:'wavelength',loadRange:'load'};
+  const panelInputs={panelLight:'light',panelAngle:'angle',panelShadow:'shade',panelHours:'hours'};
+  function syncInputs(){Object.entries(cellInputs).forEach(([id,key])=>$(id).value=state.cell[key]);Object.entries(panelInputs).forEach(([id,key])=>$(id).value=state.panel[key]);}
+  Object.entries(cellInputs).forEach(([id,key])=>$(id).addEventListener('input',event=>{state.cell[key]=Number(event.target.value);updateCell();}));
+  Object.entries(panelInputs).forEach(([id,key])=>$(id).addEventListener('input',event=>{state.panel[key]=Number(event.target.value);updatePanel();}));
+  $('circuitToggle').addEventListener('click',()=>{state.cell.closed=!state.cell.closed;updateCell();});
+  $('darkChallenge').addEventListener('click',()=>{state.cell.light=0;syncInputs();updateCell();});
+  $('openChallenge').addEventListener('click',()=>{state.cell.closed=false;syncInputs();updateCell();});
+  $('resetCell').addEventListener('click',()=>{state.cell={...defaults.cell};syncInputs();updateCell();});
+  $('resetPanel').addEventListener('click',()=>{state.panel={...defaults.panel};syncInputs();updatePanel();});
+  document.querySelectorAll('[data-watts]').forEach(button=>button.addEventListener('click',()=>{state.panel.watts=Number(button.dataset.watts);updatePanel();}));
+  function motionState(){document.body.classList.toggle('motion-paused',state.paused||reduced.matches||document.hidden);$('animationToggle').textContent=reduced.matches?'Movimiento reducido':state.paused?'Reanudar animación':'Pausar animación';$('animationToggle').setAttribute('aria-pressed',String(state.paused||reduced.matches));$('animationToggle').disabled=reduced.matches;}
+  $('animationToggle').addEventListener('click',()=>{state.paused=!state.paused;motionState();save();});reduced.addEventListener('change',motionState);document.addEventListener('visibilitychange',motionState);
+  const tabs=[...document.querySelectorAll('[data-mode]')];
+  function selectMode(mode,changeHash=false){
+    state.mode=mode==='panel'?'panel':'celda';
+    tabs.forEach(tab=>{const selected=tab.dataset.mode===state.mode;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;});
+    $('cellExperience').hidden=state.mode!=='celda';$('panelExperience').hidden=state.mode!=='panel';
+    const active=state.mode==='celda'?$('cellExperience'):$('panelExperience');active.classList.remove('mode-enter');void active.offsetWidth;if(!reduced.matches)active.classList.add('mode-enter');
+    if(changeHash)history.replaceState(null,'',`#${state.mode}`);save();
+  }
+  tabs.forEach((tab,index)=>{tab.addEventListener('click',()=>selectMode(tab.dataset.mode,true));tab.addEventListener('keydown',event=>{let target;if(event.key==='ArrowRight'||event.key==='ArrowLeft')target=tabs[1-index];else if(event.key==='Home')target=tabs[0];else if(event.key==='End')target=tabs[1];if(target){event.preventDefault();selectMode(target.dataset.mode,true);target.focus();}});});
+  window.addEventListener('hashchange',()=>selectMode(location.hash==='#panel'?'panel':'celda'));
+  const menu=document.querySelector('.mobile-menu'),nav=$('navigation');
+  const closeMenu=()=>{menu.setAttribute('aria-expanded','false');nav.classList.remove('is-open');};
+  menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('is-open',open);});
+  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+  syncInputs();updateCell();updatePanel();motionState();selectMode(['#panel','#celda'].includes(location.hash)?location.hash.slice(1):state.mode);
+})();

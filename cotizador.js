@@ -1,0 +1,110 @@
+/* Cotizador local: carrito, casa ilustrada, estimación y resumen descargable. */
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id), model=window.PhotonQuote;
+  if(!$('productGrid')||!model)return;
+  const money=value=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);
+  const number=(value,digits=1)=>new Intl.NumberFormat('es-MX',{maximumFractionDigits:digits}).format(value);
+  const colors={amber:'#f2b544',mint:'#73c6b6',lilac:'#b8a7d8'};
+  let cart={},settings={consumption:300,tariff:3,sun:5,performance:80,use:80},lastRoof='',valid=true,announcement;
+  try{cart=model.normalizeCart(JSON.parse(localStorage.getItem('photon-pallet-cart-v1')||'{}')||{});}catch{}
+  const inputs={monthlyConsumption:'consumption',electricityRate:'tariff',solarHours:'sun',systemPerformance:'performance',selfUse:'use'};
+  function persist(){try{localStorage.setItem('photon-pallet-cart-v1',JSON.stringify(cart));}catch{}}
+  function panelArt(product){
+    const black=product.id==='leapton620',base=black?'#102329':'#164261',frame=black?'#102329':'#a8c2cc';
+    let cells='';for(let row=0;row<6;row++)for(let col=0;col<4;col++)cells+=`<rect x="${104+col*26}" y="${28+row*24}" width="24" height="22" rx="2" fill="${base}"/><path d="M${112+col*26} ${30+row*24}v18m8-18v18" stroke="#6a91a1" stroke-width=".55"/>`;
+    return `<svg viewBox="0 0 320 210" role="img" aria-label="Ilustración del panel ${product.brand} de ${product.watts} W"><ellipse cx="160" cy="185" rx="81" ry="11" fill="#071b3515"/><circle cx="237" cy="57" r="27" fill="${colors[product.tone]}" opacity=".5"/><g transform="rotate(-12 160 105)"><rect x="99" y="23" width="112" height="151" rx="3" fill="${frame}"/>${cells}<path d="m104 27 103 0-103 95Z" fill="#fff" opacity=".06"/></g></svg>`;
+  }
+  $('productGrid').innerHTML=model.catalog.map(product=>`<article class="product-card" data-product="${product.id}"><div class="product-art tone-${product.tone}"><span class="technology-tag">${product.technology}</span>${panelArt(product)}<span class="product-power">${product.watts} <small>Wp / panel</small></span></div><div class="product-body"><p class="product-brand">${product.brand}</p><h3>${product.name}</h3><p class="product-model">${product.model}</p><p class="pallet-size">Pallet con <strong>${product.units} paneles</strong></p><div class="product-price"><span>Precio por pallet · antes de IVA</span><strong>${money(product.price)} <small>MXN</small></strong></div><div class="product-actions"><button type="button" class="button button-gold add-panel" data-add="${product.id}" aria-label="Agregar pallet ${product.brand} ${product.name} de ${product.watts} W">Agregar pallet</button><span class="product-quantity" id="selected-${product.id}"></span></div><a class="product-source" href="${product.source}" target="_blank" rel="noopener noreferrer">Ver en SYSCOM</a></div></article>`).join('');
+  function announce(text){clearTimeout(announcement);$('cartAnnouncement').textContent='';announcement=setTimeout(()=>$('cartAnnouncement').textContent=text,50);}
+  function changeQuantity(id,quantity,focusAction){
+    cart=model.normalizeCart({...cart,[id]:quantity});persist();render();
+    if(focusAction){const control=document.querySelector(`[data-${focusAction}="${id}"]`);if(control)control.focus();else $('cartTitle').setAttribute('tabindex','-1'),$('cartTitle').focus();}
+  }
+  $('productGrid').addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(!button)return;const id=button.dataset.add,p=model.catalog.find(x=>x.id===id);changeQuantity(id,(cart[id]||0)+1);announce(`Pallet ${p.brand} agregado: incluye ${p.units} paneles. Llevas ${cart[id]} pallets de este modelo.`);});
+  function renderCart(summary){
+    $('cartBadge').textContent=summary.packages;$('clearCart').disabled=summary.count===0;
+    model.catalog.forEach(p=>{const n=cart[p.id]||0;$('selected-'+p.id).textContent=n?`${n} ${n===1?'pallet':'pallets'} agregado${n===1?'':'s'}`:'';const button=document.querySelector(`[data-add="${p.id}"]`);button.disabled=n>=99;button.textContent=n>=99?'Límite: 99 pallets':'Agregar pallet';});
+    if(summary.count===0)$('cartLines').innerHTML='<div class="empty-cart"><div class="empty-panel" aria-hidden="true"></div><p>Un techo lleno de posibilidades.</p><span>Elige un modelo arriba para empezar.</span><a class="button button-line" href="#paneles">Explorar paneles</a></div>';
+    else $('cartLines').innerHTML=summary.items.map(item=>`<article class="cart-line"><div class="cart-line-heading"><i class="cart-panel-mini tone-${item.tone}" aria-hidden="true"></i><div><h4>${item.brand} ${item.watts} W · ${item.name}</h4><p>${item.model}</p><span class="line-panels">${item.quantity} ${item.quantity===1?'pallet':'pallets'} × ${item.units} = ${item.panels} paneles</span></div><button class="remove-panel" type="button" data-remove="${item.id}" aria-label="Quitar ${item.model}">Quitar</button></div><div class="cart-line-bottom"><div class="quantity-stepper"><button type="button" data-minus="${item.id}" aria-label="Restar un pallet ${item.model}">−</button><label class="sr-only" for="qty-${item.id}">Cantidad de pallets ${item.model}</label><input id="qty-${item.id}" data-quantity="${item.id}" type="number" value="${item.quantity}" min="1" max="99" step="1" inputmode="numeric"><button type="button" data-plus="${item.id}" aria-label="Sumar un pallet ${item.model}" ${item.quantity>=99?'disabled':''}>+</button></div><div class="line-price"><strong>${money(item.subtotal)}</strong><small>${money(item.price)} por pallet + IVA</small></div></div></article>`).join('');
+    $('cartSubtotal').textContent=money(summary.subtotal);
+    $('cartTax').textContent=money(summary.tax);
+    $('cartTotal').innerHTML=money(summary.total)+' <small>MXN</small>';
+    $('cartItemCount').textContent=`${summary.packages} ${summary.packages===1?'pallet':'pallets'} · ${summary.count} paneles`;
+  }
+  $('cartLines').addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button)return;
+    for(const action of ['minus','plus','remove'])if(button.dataset[action]){const id=button.dataset[action];changeQuantity(id,action==='remove'?0:(cart[id]||0)+(action==='plus'?1:-1),action);announce('Selección actualizada.');break;}
+  });
+  $('cartLines').addEventListener('change',event=>{const id=event.target.dataset.quantity;if(!id)return;const n=Number(event.target.value);if(!Number.isInteger(n)||n<1||n>99){event.target.value=cart[id];announce('Usa una cantidad entera de 1 a 99 pallets.');return;}changeQuantity(id,n,'quantity');});
+  $('clearCart').addEventListener('click',()=>{cart={};persist();render();announce('Se vació tu selección.');});
+  // Se muestra un panel por unidad hasta doce; el conteo siempre incluye todos.
+  function renderRoof(summary){
+    const key=JSON.stringify(cart);if(key===lastRoof)return;lastRoof=key;
+    const expanded=summary.count?Array.from({length:Math.min(summary.count,12)},(_,index)=>summary.items[index%summary.items.length]):[];
+    const point=(u,v)=>{const a={x:265+(552-265)*u,y:145+(174-145)*u},b={x:330+(480-330)*u,y:276+(267-276)*u};return `${a.x+(b.x-a.x)*v},${a.y+(b.y-a.y)*v}`;};
+    const roof=$('roofPanels');roof.removeAttribute('transform');
+    roof.innerHTML=expanded.slice(0,12).map((item,index)=>{const col=index%4,row=Math.floor(index/4),u=col/4+.012,v=row/3+.025;return `<polygon class="roof-panel" style="--panel-delay:${index*25}ms" points="${point(u,v)} ${point(u+.218,v)} ${point(u+.218,v+.275)} ${point(u,v+.275)}" fill="url(#roofPanelCells)" stroke="${colors[item.tone]}" stroke-width="2"/>`;}).join('');
+    $('roofScene').classList.toggle('has-panels',summary.count>0);
+    $('roofCount').textContent=summary.count?`${summary.count} ${summary.count===1?'panel seleccionado':'paneles seleccionados'}`:'Tu techo está listo';
+    $('roofPower').textContent=`${number(summary.watts/1000,2)} kWp`;
+    const description=summary.count?`${summary.count} paneles seleccionados, ${number(summary.watts/1000,2)} kilovatios de potencia nominal. ${summary.count>12?'Se representan doce paneles para mantener legible la ilustración.':''}`:'Agrega un panel para verlo sobre el techo ilustrado.';
+    $('roofDescription').textContent=description;
+    $('roofNote').textContent=summary.count>12?`Se muestran 12 de ${summary.count} paneles. Todos cuentan en el cálculo. La casa no está a escala.`:'Vista ilustrativa, sin escala. La colocación y el espacio real se revisan al diseñar la instalación.';
+  }
+  function currentEstimate(){return model.estimate(model.summarize(cart).watts,settings);}
+  function renderSavings(summary){
+    $('settingsError').hidden=valid;$('buildQuote').disabled=!summary.count||!valid;
+    const result=currentEstimate();
+    const values={monthlySaving:money(result.monthlySavings),annualSaving:money(result.annualSavings),monthlyAvoided:number(result.avoidedKwh),coverageValue:number(result.coverage)+' %',generationMonth:number(result.monthlyKwh)+' kWh/mes',generationYear:number(result.annualKwh)+' kWh/año'};
+    for(const [id,value] of Object.entries(values))$(id).textContent=valid?value:'—';
+    $('coverageBar').setAttribute('aria-valuenow',String(valid?Math.round(result.coverage):0));$('coverageBar').firstElementChild.style.width=`${valid?result.coverage:0}%`;
+    $('excessNote').hidden=!valid||!summary.count||result.monthlyKwh<=settings.consumption;
+    $('excessNote').textContent=`La producción estimada supera tu consumo mensual. El ahorro está limitado a lo que consumes; agregar más pallets no aumenta automáticamente el ahorro. Esta selección incluye ${summary.count} paneles.`;
+    $('solarHoursValue').textContent=number(settings.sun)+' h';$('selfUseValue').textContent=settings.use+' %';$('systemPerformanceValue').textContent=settings.performance+' %';
+  }
+  function quoteText(){
+    const summary=model.summarize(cart),result=currentEstimate();
+    return [
+      'PHOTON LABS · COTIZACIÓN DE REFERENCIA','',
+      ...summary.items.map(item=>`${item.quantity} × pallet ${item.brand} ${item.name}\n  Modelo: ${item.model}\n  ${item.units} paneles por pallet · ${item.panels} paneles de ${item.watts} Wp\n  Precio por pallet: ${money(item.price)} MXN + IVA · Importe antes de IVA: ${money(item.subtotal)} MXN`),
+      '',`${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp`,
+      `Subtotal: ${money(summary.subtotal)} MXN`,`IVA calculado (16 %): ${money(summary.tax)} MXN`,`TOTAL CON IVA: ${money(summary.total)} MXN`,
+      '','AHORRO ESTIMADO',`Mensual: ${money(result.monthlySavings)} MXN · Anual: ${money(result.annualSavings)} MXN`,
+      `Consumo evitado: ${number(result.avoidedKwh)} kWh/mes. Cobertura: ${number(result.coverage)} %.`,
+      `Producción: ${number(result.monthlyKwh)} kWh/mes · ${number(result.annualKwh)} kWh/año.`,
+      '','DATOS DEL ESCENARIO',`Consumo: ${settings.consumption} kWh/mes. Costo de energía: ${money(settings.tariff)} MXN/kWh.`,
+      `Sol pico: ${settings.sun} h/día. Rendimiento: ${settings.performance} %. Aprovechamiento: ${settings.use} %.`,
+      '','ALCANCE',
+      'Precios por pallet transcritos de las capturas de SYSCOM proporcionadas el 1 de diciembre de 2026. No son una consulta en tiempo real. Disponibilidad y condiciones del proveedor por confirmar. IVA calculado al 16 %.',
+      'Solo incluye los pallets de paneles seleccionados; no incluye inversor, estructura, instalación, protecciones ni envío.',
+      'Estimación simplificada con condiciones constantes: 365 días por año y 365/12 días por mes. El ahorro se limita al consumo y no incluye cargos fijos ni créditos por excedentes. No garantiza ahorro real, espacio suficiente en el techo ni compatibilidad eléctrica de modelos. No se realizó una compra ni un cobro.',
+      'Modelos: https://www.syscom.mx/categories/66416'
+    ].join('\n');
+  }
+  function renderFinal(summary){
+    if($('quoteFinal').hidden)return;
+    const result=currentEstimate();
+    $('quoteFinalContent').innerHTML=`
+      <ul class="final-products">${summary.items.map(item=>`<li><div><strong>${item.quantity} × pallet ${item.brand} ${item.name}</strong><span>${item.model}</span><span>${item.panels} paneles (${item.units} por pallet) · ${item.watts} Wp por panel · ${money(item.price)} por pallet + IVA</span></div><b>${money(item.subtotal)} MXN<br><small>antes de IVA</small></b></li>`).join('')}</ul>
+      <div class="final-price-breakdown"><p>${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp</p><div><span>Subtotal</span><b>${money(summary.subtotal)} MXN</b></div><div><span>IVA calculado (16 %)</span><b>${money(summary.tax)} MXN</b></div><div class="final-grand-total"><span>Total con IVA</span><strong>${money(summary.total)} MXN</strong></div></div>
+      <div class="final-totals"><p><span>Ahorro estimado al mes</span><strong>${valid?money(result.monthlySavings)+' MXN':'Datos por corregir'}</strong></p><p><span>Ahorro estimado al año</span><strong>${valid?money(result.annualSavings)+' MXN':'Datos por corregir'}</strong></p></div>
+      <p class="final-assumptions">Escenario: ${settings.consumption} kWh/mes · ${money(settings.tariff)}/kWh · ${settings.sun} h de sol pico/día · rendimiento ${settings.performance} % · aprovechamiento ${settings.use} %. Datos editables; resultados aproximados.</p>
+      <p class="final-assumptions">Solo pallets de paneles. Precios de las capturas de SYSCOM compartidas el 1 de diciembre de 2026, sujetos a confirmación. Total con IVA calculado al 16 %. Instalación, inversor, estructura, protecciones y envío no incluidos. El resumen descargado incluye las hipótesis y los límites del cálculo.</p>`;
+    $('downloadQuote').disabled=!valid||!summary.count;$('copyQuote').disabled=!valid||!summary.count;
+    if(!$('quoteCopyFallback').hidden)$('quoteCopyFallback').value=quoteText();
+  }
+
+  function render(){const summary=model.summarize(cart);renderCart(summary);renderRoof(summary);renderSavings(summary);renderFinal(summary);}
+  Object.entries(inputs).forEach(([id,key])=>$(id).addEventListener('input',()=>{
+    valid=$('monthlyConsumption').value!==''&&$('electricityRate').value!==''&&$('monthlyConsumption').checkValidity()&&$('electricityRate').checkValidity();
+    if(valid)Object.entries(inputs).forEach(([input,name])=>settings[name]=Number($(input).value));
+    else if($(id).type==='range')settings[key]=Number($(id).value);
+    const summary=model.summarize(cart);renderSavings(summary);renderFinal(summary);
+  }));
+  $('buildQuote').addEventListener('click',()=>{$('quoteFinal').hidden=false;renderFinal(model.summarize(cart));$('quoteFinalTitle').focus({preventScroll:true});$('quoteFinal').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});});
+  $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
+  $('downloadQuote').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+quoteText()],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='Photon-Labs-cotizacion.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('quoteExportStatus').textContent='Se preparó la descarga de tu cotización.';});
+  $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
+  render();
+})();

@@ -1,54 +1,174 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#071b35" />
-  <meta name="description" content="Photon Labs: plataforma académica para análisis y cotización de sistemas fotovoltaicos. Proyecto A01744478." />
-  <title>Photon Labs | Cotizador Solar · A01744478</title>
-  <link rel="icon" type="image/png" href="assets/logo.png" />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <script src="site-effects.js" defer></script>
-  <script src="page-transitions.js?v=2" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b35">
+  <meta name="description" content="Explora la energía solar, compara seis paneles y prepara tu cotización con una estimación de ahorro mensual y anual en Photon Labs.">
+  <title>Photon Labs — Descubre la energía solar</title>
+  <!-- Photon Labs: portada, ilustraciones y escena solar. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23071b35'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23ffbb0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=solar3">
+  <link rel="stylesheet" href="cotizador.css?v=solar3">
 </head>
 <body>
-  <header class="header" id="inicio">
-    <div class="wrap nav">
-      <a href="#inicio" class="brand" aria-label="Photon Labs, inicio"><span class="brand-icon">☀</span><span>PHOTON <b>LABS</b></span></a>
-      <nav aria-label="Navegación principal"><a href="#proyecto">Proyecto</a><a href="#beneficios">Beneficios</a><a href="#proceso">Proceso</a></nav>
-      <a class="nav-cta" href="simulador.html">Simulador <span aria-hidden="true">↗</span></a>
+  <a class="skip-link" href="#tecnologia">Saltar al contenido</a>
+
+  <!-- Iconos propios reutilizados mediante SVG; no se descargan archivos. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+    <symbol id="sun-symbol" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="6"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6M5.4 5.4l4.2 4.2m12.8 12.8 4.2 4.2M5.4 26.6l4.2-4.2M22.4 9.6l4.2-4.2"/></g></symbol>
+    <symbol id="arrow-symbol" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <pattern id="cell-grid" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#11345c"/><rect x="1" y="1" width="21" height="21" rx="2" fill="#1c4a73"/><path d="M8 1v21M15 1v21" stroke="#6992a4" stroke-width=".5"/></pattern>
+  </defs></svg>
+  <header class="topbar">
+    <div class="nav-inner container">
+      <a class="brand" href="#inicio" aria-label="Photon Labs, inicio"><svg class="brand-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span class="brand-name">PHOTON <span>LABS</span></span></a>
+      <button class="mobile-menu" type="button" aria-controls="navigation" aria-expanded="false">Menú <span aria-hidden="true">＋</span></button>
+      <nav class="nav-links" id="navigation" aria-label="Navegación principal"><a href="#tecnologia">Cómo funciona</a><a href="#paneles">Paneles</a><a href="#cotizacion">Mi cotización</a><a href="simulador.html" class="nav-contact">Probar simulador</a></nav>
     </div>
   </header>
   <main>
-    <section class="hero hero-carousel" id="heroCarousel" aria-label="Photon Labs y energía solar">
-      <div class="hero-backdrops" aria-hidden="true">
-        <img class="hero-slide is-active" src="https://images.unsplash.com/photo-1668097613569-3405bb63262b?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=2000" alt="" fetchpriority="high" />
-        <img class="hero-slide" src="https://images.unsplash.com/photo-1694248581706-a645f65a2f27?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=2000" alt="" loading="lazy" />
-        <img class="hero-slide" src="https://images.unsplash.com/flagged/photo-1566838616838-c3a720672aad?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=2000" alt="" loading="lazy" />
+    <!-- HERO: la malla se crea con geometría y texturas generadas en memoria. -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-inner container">
+        <div class="hero-copy">
+          <p class="eyebrow">Energía solar. Un futuro más claro.</p>
+          <h1 id="hero-title"><span class="title-line">La luz se</span><span class="title-line">transforma en</span><span class="title-line title-gold">electricidad.</span></h1>
+          <p class="hero-description">Descubre cómo funciona la energía solar, elige tus paneles y explora cuánto podrías ahorrar. Tu proyecto empieza con un poco de luz.</p>
+          <div class="hero-actions"><a class="button button-gold" href="#paneles">Cotizar mis paneles</a><a class="button button-quiet" href="simulador.html">Probar simulador</a></div>
+          <p class="hero-footnote"><span class="dot"></span> UN PROYECTO PARA APRENDER EXPERIMENTANDO</p>
+        </div>
+        <div class="solar-stage" aria-label="Laboratorio solar interactivo">
+          <div class="stage-orbit" aria-hidden="true"></div>
+          <div class="scene" id="scene" role="img" aria-label="Modelo tridimensional de un panel solar. Reacciona al puntero y al desplazamiento. Los controles permiten cambiar la luz y separar sus capas."><div class="scene-fallback" aria-hidden="true"></div></div>
+          <p class="scene-kicker">LABORATORIO SOLAR<span>PANEL ILUSTRATIVO · 400 W</span></p>
+          <div class="scene-label home-load" id="homeLoad"><svg viewBox="0 0 72 90" width="36" height="45" aria-hidden="true"><path d="M23 61c0-11-13-15-13-31a26 26 0 0 1 52 0c0 16-13 20-13 31Z" fill="currentColor"/><path d="M25 68h22m-19 8h16" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><strong id="homeLoadText">Hay electricidad</strong><span>Luz que se transforma</span></div>
+          <p class="scene-hint" id="sceneHint"><span class="dot"></span> Explora el panel con el cursor</p>
+          <div class="scene-control">
+            <div class="control-heading"><label for="sunlight"><svg width="14" height="14" aria-hidden="true"><use href="#sun-symbol"/></svg> Intensidad de la luz</label><output id="lightValue" for="sunlight">80 %</output></div>
+            <input class="sun-slider" id="sunlight" type="range" min="0" max="100" value="80" step="1" aria-describedby="modelNote">
+            <div class="control-bottom"><div class="power"><strong id="powerValue">320</strong><small>W</small> <span>estimados</span></div><div class="scene-buttons"><button class="small-button" id="layersButton" type="button" aria-pressed="false">Ver dentro</button><button class="small-button" id="motionButton" type="button" aria-pressed="false">Pausar</button></div></div>
+            <p class="model-note" id="modelNote">Panel ilustrativo de 400 W; resultado antes de pérdidas. <a href="simulador.html#panel">Explora qué puede alimentar</a>.</p>
+          </div>
+        </div>
       </div>
-      <div class="hero-scrim" aria-hidden="true"></div>
-      <div class="hero-content wrap">
-       <div class="hero-copy">
-        <span class="eyebrow"><span class="dot"></span> PROYECTO ACADÉMICO · TE1020</span>
-        <h1>El futuro de la energía es <span class="hero-word" id="heroWord">solar.</span></h1>
-        <p>Descubre cómo la luz puede convertirse en electricidad. Explora el simulador y conoce lo que observamos al medir una celda solar real.</p>
-        <div class="actions"><a class="btn primary" href="simulador.html">Probar el simulador <span aria-hidden="true">→</span></a><a class="btn secondary" href="#proyecto">Conocer el proyecto</a></div>
-        <div class="hero-note"><span>⚡</span> Soluciones solares respaldadas por análisis eléctrico</div>
-       </div>
-       <div class="hero-art"><div class="art-glow"></div><div class="logo-panel"><img src="assets/logo.png" alt="Logo de Photon Labs, cotizador de celdas solares, matrícula A01744478" /></div><div class="float-tag"><span>☀</span><div><strong>Energía inteligente</strong><small>Un futuro más sostenible</small></div></div></div>
-      </div>
-      <div class="hero-carousel-controls" aria-label="Controles de imágenes">
-        <button class="carousel-arrow" type="button" data-direction="previous" aria-label="Imagen anterior">←</button>
-        <span class="carousel-count" aria-live="polite">01 <span>/ 03</span></span>
-        <button class="carousel-arrow" type="button" data-direction="next" aria-label="Imagen siguiente">→</button>
-        <div class="carousel-label"><span class="carousel-caption">Energía limpia para un futuro brillante</span><small>Fotografías de Unsplash</small></div>
-      </div>
+      <div class="hero-floor"><div class="container"><div class="floor-items"><span>La luz llega</span><span>La celda transforma</span><span>Tu espacio recibe energía</span></div><a class="scroll-hint" href="#tecnologia">SIGUE EXPLORANDO <span aria-hidden="true"></span></a></div></div>
     </section>
-    <section class="metrics"><div class="wrap metrics-grid"><div><strong>01</strong><span>Análisis de consumo</span></div><div><strong>02</strong><span>Diseño fotovoltaico</span></div><div><strong>03</strong><span>Evaluación económica</span></div><div><strong>04</strong><span>Propuesta técnica</span></div></div></section>
-    <section class="section wrap" id="proyecto"><div class="section-heading"><span class="overline">SOBRE EL PROYECTO</span><h2>Ingeniería que convierte la luz en oportunidades.</h2><p>Una herramienta académica en desarrollo para ayudar a comprender el consumo energético, seleccionar componentes solares y estimar costos y ahorros.</p></div><div class="feature-grid" id="beneficios"><article class="feature"><span class="feature-icon">⚡</span><h3>Análisis eléctrico</h3><p>Estimación de potencia, energía consumida y necesidades del sistema.</p></article><article class="feature"><span class="feature-icon">☀</span><h3>Diseño solar</h3><p>Dimensionamiento de paneles y revisión de compatibilidad entre equipos.</p></article><article class="feature"><span class="feature-icon">▥</span><h3>Cotización clara</h3><p>Inversión estimada, ahorro potencial y periodo de recuperación.</p></article></div></section>
-    <section class="section section-dark" id="proceso"><div class="wrap"><span class="overline">CÓMO FUNCIONARÁ</span><h2>Del consumo a una propuesta solar.</h2><div class="steps"><div><span>01</span><h3>Ingresa tus datos</h3><p>Registra los equipos y su consumo eléctrico.</p></div><div><span>02</span><h3>Diseña tu sistema</h3><p>Calcula paneles, inversor y almacenamiento.</p></div><div><span>03</span><h3>Obtén tu cotización</h3><p>Consulta costos, ahorro y un reporte técnico.</p></div></div></div></section>
-    <section class="section wrap" id="cotizador"><div class="coming"><div><span class="overline">APRENDE EXPERIMENTANDO</span><h2>De los fotones a una lectura en el multímetro.</h2><p>Modifica la intensidad de la luz y la carga para observar qué cambia en una celda solar. Compara el modelo con las mediciones de nuestra práctica.</p><a class="btn primary" href="simulador.html">Abrir simulador <span aria-hidden="true">→</span></a></div><div class="coming-icon" aria-hidden="true">☀</div></div></section>
+    <!-- EXPLICACIÓN: tres pasos conectan el fenómeno físico con su uso cotidiano. -->
+    <section class="section container" id="tecnologia" aria-labelledby="technology-title">
+      <p class="eyebrow section-tag reveal">Una idea brillante. Una explicación sencilla.</p>
+      <div class="section-intro"><h2 id="technology-title" class="reveal">Del sol a tu enchufe,<br>sin complicaciones.</h2><p class="reveal">La luz transporta energía en pequeñas porciones llamadas fotones. Una celda solar aprovecha parte de esa energía para producir electricidad.</p></div>
+      <div class="steps">
+        <article class="step reveal"><div class="step-heading"><b>01</b> TODO EMPIEZA CON LA LUZ</div><svg class="step-art" viewBox="0 0 320 140" aria-hidden="true"><g stroke="#d6dfda" fill="none"><circle cx="160" cy="70" r="52"/><circle cx="160" cy="70" r="39"/></g><circle cx="160" cy="70" r="24" fill="#ffbb0b"/><g stroke="#c4a254" stroke-width="1.2"><path d="M160 6v14m0 100v14M96 70h14m100 0h14M115 25l10 10m70 70 10 10M115 115l10-10m70-70 10-10"/><path d="M38 70h37m170 0h37" stroke-dasharray="3 7"/></g><circle cx="62" cy="70" r="3" fill="#ffbb0b"/><circle cx="257" cy="70" r="3" fill="#ffbb0b"/></svg><h3>La luz llega.</h3><p>Los fotones alcanzan la celda. Cuando tienen la energía necesaria, pueden transferirla al silicio, el material que hay en su interior.</p></article>
+        <article class="step reveal" style="--delay:100ms"><div class="step-heading"><b>02</b> EL SILICIO LA TRANSFORMA</div><svg class="step-art" viewBox="0 0 320 140" aria-hidden="true"><path d="m82 80 78-39 78 39-78 39Z" fill="#b9ccd2"/><path d="m82 64 78-39 78 39-78 39Z" fill="#10345c"/><path d="m92 63 68-33 68 33-68 34Z" fill="url(#cell-grid)"/><path d="m110 18 30 30m40-35-7 31m61-25-36 32" stroke="#d6a116" stroke-width="1.7" stroke-dasharray="5 5"/><g fill="#ffbb0b"><circle cx="140" cy="54" r="3"/><circle cx="176" cy="69" r="3"/><circle cx="155" cy="82" r="3"/></g></svg><h3>Las cargas se mueven.</h3><p>La luz genera cargas eléctricas móviles. Un campo eléctrico dentro de la celda las separa; con un circuito cerrado, puede circular corriente.</p></article>
+        <article class="step reveal" style="--delay:200ms"><div class="step-heading"><b>03</b> LA ELECTRICIDAD SE APROVECHA</div><svg class="step-art" viewBox="0 0 320 140" aria-hidden="true"><path d="M45 70h57m43 0h35m37 0h58" stroke="#b8c8c6" stroke-width="1.5"/><rect x="99" y="48" width="47" height="45" rx="6" fill="#e3e9e4" stroke="#adc0ba"/><path d="m123 56-10 16h10l-4 13 14-18h-11Z" fill="#bc8d1c"/><path d="m179 65 32-26 32 26v37h-64Z" fill="#10345c"/><path d="m173 66 38-32 38 32" fill="none" stroke="#10345c" stroke-width="3"/><rect x="199" y="70" width="23" height="22" rx="2" fill="#ffbb0b"/><circle cx="65" cy="70" r="4" fill="#ffbb0b"/><circle cx="161" cy="70" r="4" fill="#ffbb0b"/></svg><h3>Tu espacio cobra vida.</h3><p>Los paneles producen corriente continua. Un inversor la convierte en corriente alterna para equipos compatibles, con un sistema bien dimensionado.</p></article>
+      </div>
+      <div class="science-note reveal"><p>Se llama <strong>efecto fotovoltaico</strong>, relacionado con el efecto fotoeléctrico. La celda aprovecha las cargas dentro del semiconductor.</p><a href="https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics" target="_blank" rel="noopener noreferrer">Conoce la ciencia detrás</a></div>
+    </section>
+
+    <section class="section experience-section" id="experimenta"><div class="container">
+      <p class="eyebrow section-tag reveal">Elige lo que quieres descubrir</p>
+      <div class="section-intro"><h2 class="reveal">Tu curiosidad<br>enciende el laboratorio.</h2><p class="reveal">Dos experiencias, dos escalas. Aprende qué pasa dentro del material o explora la producción de un panel completo.</p></div>
+      <div class="experience-grid">
+        <a class="experience-card cell-experience reveal" href="simulador.html#celda"><div class="mini-layers" aria-hidden="true"><i></i><i></i><i></i></div><div><span class="mini-label">Escala de una celda</span><h3>Dentro de una celda</h3><p>Enciende la luz, abre el circuito y descubre qué cambia.</p><span class="experience-action">Explorar la celda</span></div></a>
+        <a class="experience-card panel-experience reveal" href="simulador.html#panel"><div class="mini-panel" aria-hidden="true"></div><div><span class="mini-label">Panel ilustrativo de 400 W</span><h3>Un panel en acción</h3><p>Cambia el sol, el ángulo y la sombra. Compara con un aparato.</p><span class="experience-action">Explorar el panel</span></div></a>
+      </div>
+    </div></section>
+    <!-- GALERÍA: ejemplos de aplicación, sin presentar instalaciones ficticias. -->
+    <section class="section gallery-section" id="posibilidades" aria-labelledby="possibilities-title"><div class="container">
+      <p class="eyebrow section-tag reveal">La misma luz. Muchas posibilidades.</p>
+      <div class="gallery-heading"><h2 id="possibilities-title" class="reveal">Dale un destino<br>a esa energía.</h2><p class="reveal">Desde entender una celda hasta imaginar un sistema para tu espacio.</p></div>
+      <div class="gallery">
+        <article class="application reveal"><div class="application-art"><span class="art-label">EN CASA</span><svg viewBox="0 0 370 235" aria-hidden="true"><circle cx="280" cy="56" r="23" fill="#eac260"/><ellipse cx="187" cy="192" rx="131" ry="19" fill="#bfd1c8"/><path d="m88 126 96-50 98 52v54l-97 29-97-41Z" fill="#f4f3e8"/><path d="m185 76 97 52v54l-97 29Z" fill="#d9e0d3"/><path d="m73 126 111-64 112 64-34 12-78-43-77 44Z" fill="#66817d"/><path d="m185 72 91 52-63 19-85-51Z" fill="url(#cell-grid)" stroke="#abc1c4" stroke-width="3"/><path d="m109 141 22 7v24l-22-7Zm34 11 22 7v24l-22-7Z" fill="#a7c2bf"/><path d="m209 161 23-7v40l-23 7Z" fill="#405f62"/><path d="m246 150 22-6v19l-22 7Z" fill="#9db7b0"/><path d="M52 151v40" stroke="#567c63" stroke-width="4"/><ellipse cx="52" cy="149" rx="17" ry="24" fill="#839d7c"/></svg></div><div class="application-copy"><h3>Un hogar con otra energía.</h3><p>Iluminación, pantallas y otros equipos pueden alimentarse con un sistema solar adecuado a su consumo.</p><details><summary>¿Qué necesita mi casa?</summary><p>Revisar el consumo, las horas de sol y el espacio disponible. El inversor, la protección eléctrica y, si se requiere, el almacenamiento completan el sistema.</p></details></div></article>
+        <article class="application reveal" style="--delay:100ms"><div class="application-art"><span class="art-label">EN TU NEGOCIO</span><svg viewBox="0 0 370 235" aria-hidden="true"><circle cx="78" cy="70" r="24" fill="#e5c870"/><ellipse cx="196" cy="193" rx="135" ry="18" fill="#b7c9d3"/><path d="m74 110 130-38 100 42v72l-130 24-100-40Z" fill="#ecede5"/><path d="m174 150 130-36v72l-130 24Z" fill="#a7bec7"/><path d="m74 110 130-38 100 42-130 37Z" fill="#dce4dd"/><path d="m92 107 105-30 83 34-104 29Z" fill="url(#cell-grid)" stroke="#8da4aa" stroke-width="3"/><path d="m86 124 15 6v29l-15-6Zm26 10 15 6v29l-15-6Zm26 10 15 6v29l-15-6Z" fill="#638b9e"/><path d="m187 158 25-7v25l-25 7Zm36-10 25-7v25l-25 7Zm36-10 25-7v25l-25 7Z" fill="#395f7a"/><path d="m187 186 97-24v8l-97 24Z" fill="#e0bc4f"/></svg></div><div class="application-copy"><h3>Sol que también trabaja.</h3><p>Las actividades durante el día pueden coincidir con la generación solar de una oficina o un comercio.</p><details><summary>¿Dónde está la oportunidad?</summary><p>En comparar cuándo se consume electricidad con cuándo se produce. El ahorro depende de la instalación, el consumo y la tarifa; necesita un análisis propio.</p></details></div></article>
+        <article class="application reveal" style="--delay:200ms"><div class="application-art"><span class="art-label">EN EL LABORATORIO</span><svg viewBox="0 0 370 235" aria-hidden="true"><ellipse cx="185" cy="194" rx="128" ry="16" fill="#d7ceb7"/><path d="m65 125 93-46 87 43-95 46Z" fill="#eff1df"/><path d="m70 114 84-56 86 42-87 55Z" fill="url(#cell-grid)" stroke="#93a7a4" stroke-width="5"/><path d="m65 125 85 43v30l-85-42Z" fill="#c8c4ad"/><path d="m150 168 95-46v30l-95 46Z" fill="#b4b9a7"/><rect x="245" y="100" width="65" height="95" rx="11" fill="#bb8740" transform="rotate(9 245 100)"/><rect x="251" y="110" width="49" height="30" rx="4" fill="#dce3c9" transform="rotate(9 245 100)"/><path d="M257 119h25m-25 5h18m-17 5h20" stroke="#607c68" stroke-width="2" transform="rotate(9 245 100)"/><circle cx="270" cy="163" r="15" fill="#233e49"/><path d="M252 189c-17 22-46 18-63-7" fill="none" stroke="#a7654d" stroke-width="3"/><circle cx="104" cy="50" r="14" fill="#e1b947"/><path d="m104 69 24 19m-7-32 21 17" stroke="#bf9d47" stroke-dasharray="4 4"/></svg></div><div class="application-copy"><h3>Aprender para entender.</h3><p>Observar voltaje y corriente con un multímetro conecta lo que vemos en la simulación con una celda real.</p><details><summary>¿Qué nos dice una medición?</summary><p>El voltaje indica la diferencia de potencial y la corriente, el flujo de carga. Para calcular potencia con P = V × I, ambas lecturas deben corresponder al mismo punto de operación.</p></details></div></article>
+      </div>
+      <div class="gallery-bottom reveal"><span><span class="dot"></span> Ejemplos ilustrativos de aplicación. Cada sistema requiere un diseño propio.</span><a class="text-link" href="#inicio">Vuelve al panel interactivo</a></div>
+    </div></section>
+
+    <!-- COTIZADOR START -->
+    <section class="section catalog-section" id="paneles" aria-labelledby="catalogTitle"><div class="container">
+      <p class="eyebrow section-tag reveal">De la curiosidad a tu proyecto</p>
+      <div class="section-intro"><h2 class="reveal" id="catalogTitle">Elige los paneles.<br>Imagina el cambio.</h2><p class="reveal">Compara seis modelos, agrega los paquetes que necesitas y explora su ahorro. Cada producto es un pallet completo de paneles.</p></div>
+      <div class="catalog-intro"><p>Paquetes de 34 a 37 paneles. Precios por pallet en pesos mexicanos, antes de IVA. Las imágenes ilustran el panel incluido.</p><a class="button button-line" href="#cotizacion">Ver mis pallets <span class="cart-count" id="cartBadge">0</span></a></div>
+      <div class="product-grid" id="productGrid"></div>
+      <noscript><p>Activa JavaScript para agregar paneles y usar el cotizador. Puedes consultar los modelos en <a href="https://www.syscom.mx/categories/66416">SYSCOM</a>.</p></noscript>
+      <p class="catalog-source">Modelos consultados en <a href="https://www.syscom.mx/categories/66416" target="_blank" rel="noopener noreferrer">SYSCOM</a>. Precios transcritos de las capturas compartidas el 1 de diciembre de 2026, sujetos a disponibilidad y condiciones del proveedor. No se actualizan en tiempo real.</p>
+      <p class="sr-only" id="cartAnnouncement" role="status" aria-live="polite"></p>
+    </div></section>
+
+    <section class="quote-section" id="cotizacion" aria-labelledby="quoteTitle"><div class="container">
+      <div class="quote-heading"><div><p class="eyebrow">Tu proyecto empieza a tomar forma</p><h2 id="quoteTitle">Más sol en tu techo.<br><span>Menos energía de la red.</span></h2></div><p>Agrega pallets, revisa cuántos paneles incluyen y ajusta los datos de tu hogar. El precio y el ahorro se actualizan al momento.</p></div>
+      <div class="quote-layout">
+        <div class="quote-visual-column">
+          <div class="roof-scene" id="roofScene">
+            <div class="roof-topline"><span id="roofCount">Tu techo está listo</span><strong id="roofPower">0 kWp</strong></div>
+            <svg viewBox="0 0 700 455" role="img" aria-labelledby="roofTitle roofDescription">
+              <title id="roofTitle">Una casa con tus paneles seleccionados</title><desc id="roofDescription">Agrega un panel para verlo sobre el techo ilustrado.</desc>
+              <defs><pattern id="roofPanelCells" width="16" height="20" patternUnits="userSpaceOnUse"><rect width="16" height="20" fill="#adc8d3"/><rect x=".7" y=".7" width="14.6" height="18.6" rx="1.8" fill="#153e59"/><path d="M5 1v18m6-18v18" stroke="#749cab" stroke-width=".6"/></pattern><linearGradient id="roofSky" x1="0" x2="1" y2="1"><stop stop-color="#173f53"/><stop offset="1" stop-color="#0c263d"/></linearGradient></defs>
+              <rect width="700" height="455" rx="20" fill="url(#roofSky)"/>
+              <g class="roof-sun"><circle cx="575" cy="81" r="59" fill="#f2b54412"/><circle cx="575" cy="81" r="28" fill="#f2b544"/><path d="M575 32v-11m0 109v11m-49-60h-11m109 0h11m-95-35-8-8m86 86 8 8m-86-16-8 8m86-86 8-8" stroke="#f2b544" stroke-width="2"/></g>
+              <path d="M45 353q170-56 300 0t310 0v102H45Z" fill="#1c454c"/>
+              <ellipse cx="350" cy="390" rx="248" ry="27" fill="#061a2b" opacity=".45"/>
+              <path d="M151 233h338v138l-181 47-157-62Z" fill="#f1eddf"/><path d="m489 233-181 57v128l181-47Z" fill="#c0d4cd"/>
+              <path d="m110 226 125-110 352 37-88 141-191 8Z" fill="#506c78"/>
+              <path d="m235 116 352 37-88 141-191 8Z" fill="#334e61"/><path d="m110 226 125-110 73 186" fill="#d4e0d7"/>
+              <path d="m104 231 130-122 80 190" fill="none" stroke="#b8a7d8" stroke-width="12" stroke-linejoin="round"/>
+              <path d="m235 112 358 38-88 150-197 7" fill="none" stroke="#84999f" stroke-width="8"/>
+              <g id="roofPanels" transform="matrix(.78 .08 -.35 .55 260 132)"></g>
+              <path d="m182 278 47 9v50l-47-9Z" fill="#739e9a"/><path d="m184 279 43 8v22l-43-8Z" class="roof-window" fill="#f2b544"/><path d="m250 293 35 7v83l-35-14Z" fill="#365768"/>
+              <path d="m345 314 42-10v42l-42 10Zm68-17 42-10v42l-42 10Z" class="roof-window" fill="#f2b544"/>
+              <path d="M370 309v42m63-59v42" stroke="#6a9995" stroke-width="3"/>
+              <path d="M88 320v62m529-67v61" stroke="#638b80" stroke-width="7"/><ellipse cx="88" cy="303" rx="31" ry="43" fill="#6eab96"/><ellipse cx="617" cy="297" rx="27" ry="40" fill="#85b6a4"/>
+              <path d="m262 384-25 39h93l-47-28" fill="#9cb5b7"/><path class="roof-energy" d="M492 297v71l-55 13" fill="none" stroke="#f2b544" stroke-width="3" stroke-dasharray="7 9"/>
+            </svg>
+            <p id="roofNote">Tu selección se representa sobre el techo. Ilustración sin escala de instalación.</p>
+          </div>
+          <div class="savings-heading"><h3>Lo que podrías ahorrar</h3><span>Con los datos de abajo</span></div>
+          <div class="savings-grid"><div class="saving-card"><span>Al mes</span><strong id="monthlySaving">$0</strong><small>MXN estimados</small><p><b id="monthlyAvoided">0</b> kWh menos de la red</p></div><div class="saving-card annual-saving"><span>Al año</span><strong id="annualSaving">$0</strong><small>MXN estimados</small><p>12 meses con las mismas condiciones</p></div></div>
+          <p class="excess-note" id="excessNote" hidden></p><div class="coverage-block"><div><span>Parte de tu consumo que cubrirías</span><strong id="coverageValue">0 %</strong></div><div class="coverage-track" role="progressbar" aria-label="Consumo cubierto por energía solar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="coverageBar"><i></i></div><p>Producción estimada: <strong id="generationMonth">0 kWh/mes</strong> · <strong id="generationYear">0 kWh/año</strong></p></div>
+        </div>
+        <div class="quote-cart" aria-labelledby="cartTitle"><div class="cart-heading"><div><p class="mini-label">Tu selección</p><h3 id="cartTitle">Lo que estás llevando</h3></div><button class="clear-cart" id="clearCart" type="button" disabled>Vaciar</button></div><div class="cart-lines" id="cartLines"><div class="empty-cart"><div class="empty-panel" aria-hidden="true"></div><p>Un techo lleno de posibilidades.</p><span>Elige un modelo arriba para empezar.</span><a class="button button-line" href="#paneles">Explorar paneles</a></div></div><div class="quote-total"><p class="cart-item-count" id="cartItemCount">0 pallets · 0 paneles</p><div class="tax-row"><span>Subtotal sin IVA</span><b id="cartSubtotal">$0.00</b></div><div class="tax-row"><span>IVA calculado (16 %)</span><b id="cartTax">$0.00</b></div><span id="totalLabel">Total con IVA</span><strong id="cartTotal">$0.00 <small>MXN</small></strong></div><p class="price-scope">Total de referencia de los pallets seleccionados, con IVA calculado al 16 %. No incluye inversor, estructura, instalación, protecciones ni envío.</p><button type="button" class="button button-gold quote-summary-button" id="buildQuote" disabled>Ver mi cotización</button><p class="quote-action-note">Revisa y guarda tu selección. No se realiza ningún cobro.</p></div>
+      </div>
+
+      <section class="home-settings" aria-labelledby="settingsTitle"><div class="settings-intro"><p class="eyebrow">Ponlo en tu contexto</p><h3 id="settingsTitle">Cada casa usa la luz a su manera.</h3><p>Empezamos con datos de ejemplo. Cámbialos por los de tu recibo para explorar tu caso; la tarifa ingresada no es una tarifa oficial de CFE.</p></div><div class="settings-fields">
+        <div class="quote-field"><label for="monthlyConsumption">Tu consumo mensual</label><div class="input-unit"><input id="monthlyConsumption" type="number" min="0" max="100000" step="1" value="300" inputmode="decimal" required><span>kWh</span></div><small>Si tu recibo es bimestral, divide los kWh entre dos.</small></div>
+        <div class="quote-field"><label for="electricityRate">Costo de la energía</label><div class="input-unit"><input id="electricityRate" type="number" min="0" max="100" step=".01" value="3" inputmode="decimal" required><span>MXN/kWh</span></div><small>Precio por kWh que usarás en esta estimación.</small></div>
+        <div class="quote-field"><label for="solarHours">Sol equivalente al día <output for="solarHours" id="solarHoursValue">5 h</output></label><input id="solarHours" type="range" min="0" max="8" step=".5" value="5"><small>Horas de sol pico. No son las horas que dura el día.</small></div>
+        <div class="quote-field"><label for="selfUse">Energía solar que aprovechas <output for="selfUse" id="selfUseValue">80 %</output></label><input id="selfUse" type="range" min="0" max="100" step="5" value="80"><small>Solo esta parte de la producción se cuenta como ahorro.</small></div>
+        <p class="settings-error" id="settingsError" role="status" hidden>Revisa el consumo y el costo por kWh: escribe números válidos dentro de los límites indicados.</p>
+      </div></section>
+      <details class="quote-method"><summary>¿Cómo se obtiene el ahorro?</summary><div><p>Potencia de los paneles × horas de sol pico × días × rendimiento = energía estimada. Usamos 365 días al año y un mes promedio de 365 ÷ 12 días.</p><div class="quote-field"><label for="systemPerformance">Rendimiento del sistema <output for="systemPerformance" id="systemPerformanceValue">80 %</output></label><input id="systemPerformance" type="range" min="0" max="100" step="5" value="80"></div><p>Después contamos la parte que aprovechas, sin superar tu consumo mensual, y la multiplicamos por el costo por kWh. El ahorro anual equivale a 12 meses iguales.</p><p>Es una aproximación: el clima, la orientación, la sombra, las pérdidas y el esquema de facturación cambian los resultados. No calcula pagos por excedentes ni elimina cargos fijos. Combinar modelos en el carrito no confirma su compatibilidad eléctrica. La casa es ilustrativa y no comprueba el espacio real del techo.</p><a href="https://pvwatts.nlr.gov/docs/en/help_results_interpret.php" target="_blank" rel="noopener noreferrer">Más sobre los límites de una estimación solar</a></div></details>
+
+      <section class="quote-final" id="quoteFinal" aria-labelledby="quoteFinalTitle" hidden><div class="final-heading"><div><p class="eyebrow section-tag">Todo en un mismo lugar</p><h3 id="quoteFinalTitle" tabindex="-1">Tu cotización de referencia</h3></div><button class="button button-line" id="closeQuote" type="button">Cerrar resumen</button></div><div id="quoteFinalContent"></div><div class="final-actions"><button class="button button-gold" type="button" id="downloadQuote">Descargar resumen</button><button class="button button-line" type="button" id="copyQuote">Copiar cotización</button></div><p id="quoteExportStatus" role="status"></p><label class="sr-only" for="quoteCopyFallback">Cotización lista para copiar</label><textarea id="quoteCopyFallback" readonly hidden></textarea></section>
+    </div></section>
+    <!-- COTIZADOR END -->
+
+    <section class="section solar-world"><div class="container"><div class="gallery-heading"><div><p class="eyebrow section-tag">Del dibujo al mundo real</p><h2>La tecnología<br>ya forma parte del paisaje.</h2></div><p>Ejemplos visuales de energía solar. Las fotografías no representan instalaciones realizadas por Photon Labs.</p></div>
+      <div class="photo-carousel" id="photoCarousel" role="region" aria-label="Fotografías de tecnología solar" aria-roledescription="carrusel">
+        <div class="photo-slides">
+          <img class="photo-slide is-active" src="https://images.unsplash.com/photo-1668097613569-3405bb63262b?auto=format&amp;fit=crop&amp;q=80&amp;w=1600" alt="Paneles solares instalados sobre un tejado" loading="lazy">
+          <img class="photo-slide" src="https://images.unsplash.com/photo-1694248581706-a645f65a2f27?auto=format&amp;fit=crop&amp;q=80&amp;w=1600" alt="Detalle de una superficie de paneles solares" loading="lazy" aria-hidden="true">
+          <img class="photo-slide" src="https://images.unsplash.com/flagged/photo-1566838616838-c3a720672aad?auto=format&amp;fit=crop&amp;q=80&amp;w=1600" alt="Instalación fotovoltaica en el tejado de una vivienda" loading="lazy" aria-hidden="true">
+        </div><div class="photo-caption"><span id="photoCaption">Energía sobre nuestros techos</span><small>Fotografías: Unsplash</small></div>
+      </div><div class="photo-controls"><p id="photoCount">Imagen 1 de 3</p><div><button type="button" class="button button-line" id="photoPrevious">Anterior</button><button type="button" class="button button-line" id="photoNext">Siguiente</button><button type="button" class="button button-line" id="photoPause" aria-pressed="false">Pausar imágenes</button></div></div>
+    </div></section>
+    <section class="section contact-section" id="contacto" aria-labelledby="contact-title"><div class="container contact-layout">
+      <div class="contact-copy reveal"><p class="eyebrow">El siguiente paso empieza contigo</p><h2 id="contact-title">Hablemos de<br><span>tu energía.</span></h2><p>¿Qué te gustaría alimentar con energía solar? Prepara tu consulta y cópiala para compartirla por el medio que prefieras.</p><a class="contact-project" href="https://github.com/Fran4113/photon-labs-a01744478" target="_blank" rel="noopener noreferrer">Conoce el proyecto en GitHub </a></div>
+      <form class="contact-form reveal" id="contactForm">
+        <div class="field-row"><div class="field"><label for="contactName">Tu nombre</label><input id="contactName" name="name" autocomplete="name" placeholder="¿Cómo te llamas?" required maxlength="90"></div><div class="field"><label for="contactEmail">Tu correo (opcional)</label><input id="contactEmail" name="email" type="email" autocomplete="email" placeholder="nombre@ejemplo.com" maxlength="150"></div></div>
+        <div class="field"><label for="contactMessage">Cuéntanos tu idea</label><textarea id="contactMessage" name="message" placeholder="Quiero entender cuántos paneles necesitaría para…" required maxlength="1600"></textarea></div>
+        <button class="button button-gold" type="submit">Copiar mi consulta </button>
+        <p class="form-foot">El texto se prepara en tu navegador. Este formulario no envía ni guarda tus datos.</p>
+        <p class="form-status" id="formStatus" role="status"></p><label class="sr-only" for="copyOutput">Consulta lista para copiar manualmente</label><textarea class="copy-output" id="copyOutput" hidden readonly></textarea>
+      </form>
+    </div></section>
   </main>
-  <footer><div class="wrap footer-inner"><div><strong>PHOTON <span>LABS</span></strong><p>Proyecto académico de Análisis de Circuitos Eléctricos · TE1020</p></div><div class="footer-right"><strong>A01744478</strong><small>© 2026 · Proyecto académico independiente basado en el caso Photon Labs.</small></div></div></footer>
+  <footer class="footer"><div class="container footer-inner"><a class="brand" href="#inicio"><svg class="brand-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span class="brand-name">PHOTON <span>LABS</span></span></a><p>© 2026 · Proyecto académico TE1020 · A01744478</p><a class="back-top" href="#inicio">VOLVER ARRIBA</a></div></footer>
+  <script src="site-effects.js?v=solar3" defer></script>
+  <script src="quote-model.js?v=solar3" defer></script>
+  <script src="cotizador.js?v=solar3" defer></script>
+  <script src="page-transitions.js?v=solar3" defer></script>
 </body>
 </html>
