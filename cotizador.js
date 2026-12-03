@@ -5,7 +5,7 @@
   if(!$('productGrid')||!model)return;
   const money=value=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);
   const number=(value,digits=1)=>new Intl.NumberFormat('es-MX',{maximumFractionDigits:digits}).format(value);
-  const colors={amber:'#f2b544',mint:'#73c6b6',lilac:'#b8a7d8'};
+  const colors={amber:'#ffba08',mint:'#4d9b28',lilac:'#0868b6'};
   let cart={},settings={consumption:300,tariff:3,sun:5,performance:80,use:80},lastRoof='',valid=true,announcement;
   try{cart=model.normalizeCart(JSON.parse(localStorage.getItem('photon-pallet-cart-v1')||'{}')||{});}catch{}
   const inputs={monthlyConsumption:'consumption',electricityRate:'tariff',solarHours:'sun',systemPerformance:'performance',selfUse:'use'};
@@ -66,7 +66,7 @@
   function quoteText(){
     const summary=model.summarize(cart),result=currentEstimate();
     return [
-      'PHOTON LABS · COTIZACIÓN DE REFERENCIA','',
+      'FLUCCOT · PROPUESTA TÉCNICO COMERCIAL','Responsable: Franklin Iribe · Teléfono: contacto por confirmar','',
       ...summary.items.map(item=>`${item.quantity} × pallet ${item.brand} ${item.name}\n  Modelo: ${item.model}\n  ${item.units} paneles por pallet · ${item.panels} paneles de ${item.watts} Wp\n  Precio por pallet: ${money(item.price)} MXN + IVA · Importe antes de IVA: ${money(item.subtotal)} MXN`),
       '',`${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp`,
       `Subtotal: ${money(summary.subtotal)} MXN`,`IVA calculado (16 %): ${money(summary.tax)} MXN`,`TOTAL CON IVA: ${money(summary.total)} MXN`,
@@ -79,18 +79,21 @@
       'Precios por pallet transcritos de las capturas de SYSCOM proporcionadas el 1 de diciembre de 2026. No son una consulta en tiempo real. Disponibilidad y condiciones del proveedor por confirmar. IVA calculado al 16 %.',
       'Solo incluye los pallets de paneles seleccionados; no incluye inversor, estructura, instalación, protecciones ni envío.',
       'Estimación simplificada con condiciones constantes: 365 días por año y 365/12 días por mes. El ahorro se limita al consumo y no incluye cargos fijos ni créditos por excedentes. No garantiza ahorro real, espacio suficiente en el techo ni compatibilidad eléctrica de modelos. No se realizó una compra ni un cobro.',
-      'Modelos: https://www.syscom.mx/categories/66416'
+      'Modelos: https://www.syscom.mx/categories/66416','',
+      'FLUCCOT · Cotizador de celdas solares · Proyecto académico TE1020 · A01744478'
     ].join('\n');
   }
   function renderFinal(summary){
     if($('quoteFinal').hidden)return;
     const result=currentEstimate();
     $('quoteFinalContent').innerHTML=`
+      <div class="proposal-brand"><img src="assets/logo.png" alt="Logotipo FLUCCOT"><p>Franklin Iribe<br>Teléfono: contacto por confirmar</p><span>Propuesta técnico comercial · ${new Intl.DateTimeFormat('es-MX',{dateStyle:'long'}).format(new Date())}</span></div>
       <ul class="final-products">${summary.items.map(item=>`<li><div><strong>${item.quantity} × pallet ${item.brand} ${item.name}</strong><span>${item.model}</span><span>${item.panels} paneles (${item.units} por pallet) · ${item.watts} Wp por panel · ${money(item.price)} por pallet + IVA</span></div><b>${money(item.subtotal)} MXN<br><small>antes de IVA</small></b></li>`).join('')}</ul>
       <div class="final-price-breakdown"><p>${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp</p><div><span>Subtotal</span><b>${money(summary.subtotal)} MXN</b></div><div><span>IVA calculado (16 %)</span><b>${money(summary.tax)} MXN</b></div><div class="final-grand-total"><span>Total con IVA</span><strong>${money(summary.total)} MXN</strong></div></div>
       <div class="final-totals"><p><span>Ahorro estimado al mes</span><strong>${valid?money(result.monthlySavings)+' MXN':'Datos por corregir'}</strong></p><p><span>Ahorro estimado al año</span><strong>${valid?money(result.annualSavings)+' MXN':'Datos por corregir'}</strong></p></div>
       <p class="final-assumptions">Escenario: ${settings.consumption} kWh/mes · ${money(settings.tariff)}/kWh · ${settings.sun} h de sol pico/día · rendimiento ${settings.performance} % · aprovechamiento ${settings.use} %. Datos editables; resultados aproximados.</p>
-      <p class="final-assumptions">Solo pallets de paneles. Precios de las capturas de SYSCOM compartidas el 1 de diciembre de 2026, sujetos a confirmación. Total con IVA calculado al 16 %. Instalación, inversor, estructura, protecciones y envío no incluidos. El resumen descargado incluye las hipótesis y los límites del cálculo.</p>`;
+      <p class="final-assumptions">Solo pallets de paneles. Precios de las capturas de SYSCOM compartidas el 1 de diciembre de 2026, sujetos a confirmación. Total con IVA calculado al 16 %. Instalación, inversor, estructura, protecciones y envío no incluidos. El resumen descargado incluye las hipótesis y los límites del cálculo.</p>
+      <div class="proposal-brand proposal-signoff"><strong>FLUCCOT · Franklin Iribe</strong><span>Cotizador de celdas solares · Proyecto académico TE1020 · A01744478</span><span>Teléfono: contacto por confirmar</span></div>`;
     $('downloadQuote').disabled=!valid||!summary.count;$('copyQuote').disabled=!valid||!summary.count;
     if(!$('quoteCopyFallback').hidden)$('quoteCopyFallback').value=quoteText();
   }
@@ -104,7 +107,7 @@
   }));
   $('buildQuote').addEventListener('click',()=>{$('quoteFinal').hidden=false;renderFinal(model.summarize(cart));$('quoteFinalTitle').focus({preventScroll:true});$('quoteFinal').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});});
   $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
-  $('downloadQuote').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+quoteText()],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='Photon-Labs-cotizacion.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('quoteExportStatus').textContent='Se preparó la descarga de tu cotización.';});
+  $('downloadQuote').addEventListener('click',()=>window.print());
   $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
   render();
 })();
