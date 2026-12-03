@@ -90,7 +90,7 @@
 .final-print-note{margin-top:9px;color:#405469;font-size:.8125rem;line-height:1.5}
 @media print{
   @page{size:A4;margin:12mm}
-  html,body{background:#fff!important;color:#10283d!important;font-family:inherit!important;font-size:10.5pt!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;color:#10283d!important;font-family:var(--font)!important;font-size:10.5pt!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .quote-section::before{content:none!important}
   .quote-final{width:100%;max-width:none;margin:0!important;padding:0!important;color:#10283d!important;background:#fff!important;font-size:10.5pt!important}
   #quoteFinalContent{break-inside:auto!important;page-break-inside:auto!important}
@@ -98,6 +98,8 @@
   .proposal-cover{margin:0 0 18px;padding:14px 16px;background:#f1f6fa!important}
   .proposal-section{margin:18px 0;padding-top:14px}
   .proposal-section h4{font-size:13pt}
+  .proposal-kicker{break-after:avoid-page;page-break-after:avoid}
+  .proposal-subheading{break-after:avoid-page;page-break-after:avoid}
   .proposal-metric-grid article,.proposal-chart,.proposal-table tr,.final-products li,.final-price-breakdown,.proposal-check{break-inside:avoid;page-break-inside:avoid}
   .proposal-chart-track{border-color:#afc2d1}
   .proposal-signoff{break-inside:avoid;page-break-inside:avoid;margin-top:20px}
