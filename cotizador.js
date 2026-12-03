@@ -70,6 +70,20 @@
     const limits={classLamp:[100,1000,24],classFan:[100,3000,24],classProjector:[100,5000,24]};
     return equipment.reduce((sum,[prefix,outputId])=>{const [maxQty,maxWatts,maxHours]=limits[prefix],qty=safe(`${prefix}Qty`,maxQty),watts=safe(`${prefix}Watts`,maxWatts),hours=safe(`${prefix}Hours`,maxHours),kwh=qty*watts*hours*days/1000;$(outputId).textContent=`${number(kwh)} kWh`;return sum+kwh;},0);
   }
+  function renderBatterySizing(){
+    const countInput=$('classBatteryCount'),daysInput=$('classBatteryTargetDays'),count=Number(countInput.value),targetDays=Number(daysInput.value);
+    const valid=Number.isInteger(count)&&count>=1&&count<=8&&Number.isInteger(targetDays)&&targetDays>=1&&targetDays<=30;
+    const fields=[countInput,daysInput];fields.forEach(field=>field.setAttribute('aria-invalid',String(!valid)));
+    if(!valid){$('classBatteryBank').textContent='—';$('classBatteryTopology').textContent='Ingresa de 1 a 8 módulos y de 1 a 30 días';$('classBatteryCapacity').textContent='—';$('classBatteryAutonomy').textContent='—';$('classBatteryDailyUse').textContent='—';$('classBatteryRecommendation').textContent='—';$('classBatteryRecommendationDetail').textContent='Revisa los valores ingresados.';$('classBatteryCheckTitle').textContent='Falta corregir los datos';$('classBatteryCheckText').textContent='La configuración del banco admite de 1 a 8 módulos y un objetivo de 1 a 30 días.';$('classBatteryCheck').classList.remove('is-compatible','is-incompatible');return;}
+    const demand=classroomDemand(),schoolDays=Math.min(31,Math.max(0,Number($('classSchoolDays').value)||0)),dailyUse=schoolDays>0?demand/schoolDays:0,nominal=count*5,usable=nominal*.92,autonomy=dailyUse>0?usable/dailyUse:0,needed=dailyUse>0?Math.max(1,Math.ceil(dailyUse*targetDays/(5*.92))):0;
+    const applianceCaps={Lamp:[100,1000],Fan:[100,3000],Projector:[100,5000]},applianceIds=['Lamp','Fan','Projector'],peakWatts=applianceIds.reduce((sum,name)=>{const [maxQty,maxWatts]=applianceCaps[name],qty=Math.min(maxQty,Math.max(0,Number($(`class${name}Qty`).value)||0)),watts=Math.min(maxWatts,Math.max(0,Number($(`class${name}Watts`).value)||0));return sum+qty*watts;},0),maxOutput=count===1?3800:5000,powerOk=peakWatts<=maxOutput,energyOk=dailyUse===0||autonomy>=targetDays;
+    $('classBatteryBank').textContent=`${count} ${count===1?'módulo':'módulos'}`;$('classBatteryTopology').textContent=`51.2 V · ${count===1?'módulo único':'conexión en paralelo'}`;
+    $('classBatteryCapacity').textContent=`${number(nominal,1)} / ${number(usable,1)} kWh`;$('classBatteryAutonomy').textContent=dailyUse?`${number(autonomy,1)} ${autonomy===1?'día':'días'} de clase`:'Agrega días de clase';$('classBatteryDailyUse').textContent=dailyUse?`Con ${number(dailyUse,2)} kWh por día de clase`:'El consumo diario no se puede estimar con 0 días de clase.';
+    $('classBatteryRecommendation').textContent=needed>8?'> 8 módulos':`${needed} ${needed===1?'módulo':'módulos'} recomendados`;$('classBatteryRecommendationDetail').textContent=needed>8?'El objetivo supera el máximo de 8 módulos de este inversor.':needed?`Para ${targetDays} ${targetDays===1?'día':'días'} de consumo del aula.`:'Sin consumo registrado; no se requieren módulos para este escenario.';
+    const check=$('classBatteryCheck');check.classList.remove('is-compatible','is-incompatible');
+    if(!powerOk){$('classBatteryCheckTitle').textContent='La carga simultánea supera el límite';$('classBatteryCheckText').textContent=`El aula demanda ${number(peakWatts/1000,2)} kW al operar todo a la vez. El banco seleccionado permite hasta ${number(maxOutput/1000,1)} kW con este inversor.`;check.classList.add('is-incompatible');}
+    else{$('classBatteryCheckTitle').textContent=dailyUse===0?'Potencia compatible · sin consumo diario registrado':energyOk?'Potencia compatible · autonomía suficiente':'Potencia compatible · autonomía menor al objetivo';$('classBatteryCheckText').textContent=`La carga simultánea estimada es ${number(peakWatts/1000,2)} kW; el límite del inversor es ${number(maxOutput/1000,1)} kW con ${count} ${count===1?'batería':'baterías'}. ${dailyUse===0?'Agrega días de clase para estimar la autonomía.':energyOk?'':`Para llegar a ${targetDays} ${targetDays===1?'día':'días'}, el cálculo recomienda ${needed>8?'más de 8':`${needed} ${needed===1?'módulo':'módulos'}`}.`}`;check.classList.add(energyOk?'is-compatible':'is-incompatible');}
+  }
   function renderClassroomCase(){
     const sun=Number($('classSunHours').value),performance=Number($('classPerformance').value),use=Number($('classSelfUse').value);
     const product=model.catalog.find(item=>item.id===$('classPanelModel').value)||model.catalog[0];
@@ -121,7 +135,8 @@
     if(issues.length){title.textContent='No compatible con esta configuración';message.textContent=issues.join('; ')+'.';box.classList.add('is-incompatible');return;}
     title.textContent='Compatible en esta revisión STC';message.textContent=`${series} en serie × ${strings} ${strings===1?'rama':'ramas'}: ${number(power/1000,2)} kWp, Vmp ${number(stringVmp,1)} V, Voc ${number(stringVoc,1)} V, Imp ${number(currentPerTracker,2)} A y Isc ${number(shortCircuitPerTracker,2)} A por MPPT.`;box.classList.add('is-compatible');
   }
-  ['classSunHours','classPerformance','classSelfUse','classSchoolDays','classLampQty','classLampWatts','classLampHours','classFanQty','classFanWatts','classFanHours','classProjectorQty','classProjectorWatts','classProjectorHours'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
+  ['classSunHours','classPerformance','classSelfUse','classSchoolDays','classLampQty','classLampWatts','classLampHours','classFanQty','classFanWatts','classFanHours','classProjectorQty','classProjectorWatts','classProjectorHours'].forEach(id=>$(id).addEventListener('input',()=>{renderClassroomCase();renderBatterySizing();}));
+  ['classBatteryCount','classBatteryTargetDays'].forEach(id=>$(id).addEventListener('input',renderBatterySizing));
   $('classPanelModel').innerHTML=model.catalog.map(product=>`<option value="${product.id}">${product.brand} · ${product.watts} Wp · ${product.name}</option>`).join('');
   $('classPanelModel').addEventListener('change',()=>{syncElectricalSpecs();renderClassroomCase();renderClassroomArray();renderInverterCheck();});
   ['classVmp','classImp','classVoc','classIsc','classSeries','classStrings'].forEach(id=>$(id).addEventListener('input',()=>{renderClassroomArray();renderInverterCheck();}));
@@ -181,5 +196,5 @@
   $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
   $('downloadQuote').addEventListener('click',()=>window.print());
   $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
-  render();syncElectricalSpecs();renderClassroomCase();renderClassroomArray();renderInverterCheck();
+  render();syncElectricalSpecs();renderClassroomCase();renderClassroomArray();renderInverterCheck();renderBatterySizing();
 })();
