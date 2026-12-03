@@ -6,7 +6,7 @@
   const money=value=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);
   const number=(value,digits=1)=>new Intl.NumberFormat('es-MX',{maximumFractionDigits:digits}).format(value);
   const colors={amber:'#ffba08',mint:'#4d9b28',lilac:'#0868b6'};
-  let cart={},settings={consumption:300,tariff:3,sun:5,performance:80,use:80},lastRoof='',valid=true,announcement;
+  let cart={},settings={consumption:300,tariff:3,sun:5,performance:80,use:80},lastRoof='',valid=true,announcement,investmentEdited=false;
   try{cart=model.normalizeCart(JSON.parse(localStorage.getItem('photon-pallet-cart-v1')||'{}')||{});}catch{}
   const inputs={monthlyConsumption:'consumption',electricityRate:'tariff',solarHours:'sun',systemPerformance:'performance',selfUse:'use'};
   function persist(){try{localStorage.setItem('photon-pallet-cart-v1',JSON.stringify(cart));}catch{}}
@@ -53,16 +53,30 @@
     $('roofNote').textContent=summary.count>12?`Se muestran 12 de ${summary.count} paneles. Todos cuentan en el cálculo. La casa no está a escala.`:'Vista ilustrativa, sin escala. La colocación y el espacio real se revisan al diseñar la instalación.';
   }
   function currentEstimate(){return model.estimate(model.summarize(cart).watts,settings);}
+  function investmentAmount(summary){const input=$('initialInvestment');return investmentEdited?Math.min(1_000_000_000,Math.max(0,Number(input.value)||0)):summary.total;}
+  function renderPayback(summary,result){
+    const amount=investmentAmount(summary),annual=result.annualSavings,output=$('paybackResult');
+    if(!valid){output.textContent='Corrige los datos de consumo para actualizar el cálculo.';return {amount,years:null};}
+    if(!summary.count){output.textContent='Agrega paneles para estimarlo.';return {amount,years:null};}
+    if(amount<=0){output.textContent='Captura una inversión inicial mayor a $0.';return {amount,years:null};}
+    if(annual<=0){output.textContent='Con el ahorro anual actual no se puede estimar la recuperación.';return {amount,years:null};}
+    const years=amount/annual,totalMonths=Math.max(1,Math.round(years*12)),wholeYears=Math.floor(totalMonths/12),months=totalMonths%12;
+    output.textContent=wholeYears===0?`Aproximadamente ${totalMonths} ${totalMonths===1?'mes':'meses'}`:`Aproximadamente ${wholeYears} ${wholeYears===1?'año':'años'}${months?` y ${months} ${months===1?'mes':'meses'}`:''}`;
+    return {amount,years};
+  }
   function renderSavings(summary){
     $('settingsError').hidden=valid;$('buildQuote').disabled=!summary.count||!valid;
     const result=currentEstimate();
+    if(!investmentEdited)$('initialInvestment').value=summary.total.toFixed(2);
     const values={monthlySaving:money(result.monthlySavings),annualSaving:money(result.annualSavings),monthlyAvoided:number(result.avoidedKwh),coverageValue:number(result.coverage)+' %',generationMonth:number(result.monthlyKwh)+' kWh/mes',generationYear:number(result.annualKwh)+' kWh/año'};
     for(const [id,value] of Object.entries(values))$(id).textContent=valid?value:'—';
     $('coverageBar').setAttribute('aria-valuenow',String(valid?Math.round(result.coverage):0));$('coverageBar').firstElementChild.style.width=`${valid?result.coverage:0}%`;
     $('excessNote').hidden=!valid||!summary.count||result.monthlyKwh<=settings.consumption;
     $('excessNote').textContent=`La producción estimada supera tu consumo mensual. El ahorro está limitado a lo que consumes; agregar más pallets no aumenta automáticamente el ahorro. Esta selección incluye ${summary.count} paneles.`;
     $('solarHoursValue').textContent=number(settings.sun)+' h';$('selfUseValue').textContent=settings.use+' %';$('systemPerformanceValue').textContent=settings.performance+' %';
+    renderPayback(summary,result);
   }
+  $('initialInvestment').addEventListener('input',()=>{investmentEdited=true;const summary=model.summarize(cart);renderPayback(summary,currentEstimate());renderFinal(summary);});
   function classroomDemand(){
     const safe=(id,max)=>{const value=Number($(id).value);return Number.isFinite(value)?Math.min(max,Math.max(0,value)):0;};
     const days=safe('classSchoolDays',31);
@@ -106,7 +120,7 @@
     const product=selectedClassPanel(),specs=product.electrical;
     for(const [id,key] of [['classVmp','vmp'],['classImp','imp'],['classVoc','voc'],['classIsc','isc']])$(id).value=specs?String(specs[key]):'';
     const source=$('classDatasheet');source.hidden=!product.datasheet;if(product.datasheet)source.href=product.datasheet;
-    $('classArrayWarning').textContent=specs?'Ejemplo didáctico: verifica límites del inversor, temperatura mínima, protecciones y normativa antes de diseñar una instalación real.':`No hay datos eléctricos verificados aquí para ${product.model}. Captura Vmp, Imp, Voc e Isc de su ficha técnica para calcular el arreglo.`;
+    $('classArrayWarning').textContent=!specs?`No hay datos eléctricos verificados aquí para ${product.model}. Captura Vmp, Imp, Voc e Isc de su ficha técnica para calcular el arreglo.`:product.id==='leapton660'?'La ficha Leapton 2026 V1 indica Voc 50.64 V e Isc 16.10 A; la página comercial de SYSCOM muestra 51.12 V y 16.30 A. Para esta comparación se cargan los valores de Leapton; confirma esta diferencia con el proveedor antes de cerrar un diseño real.':'Ejemplo didáctico con valores STC de ficha técnica: verifica límites del inversor, temperatura mínima, protecciones y normativa antes de diseñar una instalación real.';
   }
   function renderClassroomArray(){
     const product=selectedClassPanel(),series=Number($('classSeries').value),strings=Number($('classStrings').value);
@@ -151,20 +165,21 @@
     $('cotizacion').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
   });
   function quoteText(){
-    const summary=model.summarize(cart),result=currentEstimate();
+    const summary=model.summarize(cart),result=currentEstimate(),payback=renderPayback(summary,result);
     return [
       'FLUCCOT · PROPUESTA TÉCNICO COMERCIAL','Responsable: Franklin Iribe · Teléfono: contacto por confirmar','',
       ...summary.items.map(item=>`${item.quantity} × pallet ${item.brand} ${item.name}\n  Modelo: ${item.model}\n  ${item.units} paneles por pallet · ${item.panels} paneles de ${item.watts} Wp\n  Precio por pallet: ${money(item.price)} MXN + IVA · Importe antes de IVA: ${money(item.subtotal)} MXN`),
       '',`${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp`,
       `Subtotal: ${money(summary.subtotal)} MXN`,`IVA calculado (16 %): ${money(summary.tax)} MXN`,`TOTAL CON IVA: ${money(summary.total)} MXN`,
       '','AHORRO ESTIMADO',`Mensual: ${money(result.monthlySavings)} MXN · Anual: ${money(result.annualSavings)} MXN`,
+      `Inversión inicial usada para recuperación: ${money(payback.amount)} MXN`,`Recuperación simple estimada: ${payback.years===null?'No calculable con este escenario':`${number(payback.years,2)} años`}`,
       `Consumo evitado: ${number(result.avoidedKwh)} kWh/mes. Cobertura: ${number(result.coverage)} %.`,
       `Producción: ${number(result.monthlyKwh)} kWh/mes · ${number(result.annualKwh)} kWh/año.`,
       '','DATOS DEL ESCENARIO',`Consumo: ${settings.consumption} kWh/mes. Costo de energía: ${money(settings.tariff)} MXN/kWh.`,
       `Sol pico: ${settings.sun} h/día. Rendimiento: ${settings.performance} %. Aprovechamiento: ${settings.use} %.`,
       '','ALCANCE',
       'Precios por pallet transcritos de las capturas de SYSCOM proporcionadas el 1 de diciembre de 2026. No son una consulta en tiempo real. Disponibilidad y condiciones del proveedor por confirmar. IVA calculado al 16 %.',
-      'Solo incluye los pallets de paneles seleccionados; no incluye inversor, estructura, instalación, protecciones ni envío.',
+      'La inversión inicial empieza con el total de los pallets seleccionados con IVA. Puedes editarla para agregar inversor, baterías, estructura, protecciones, instalación o envío. El periodo es una recuperación simple: inversión inicial dividida entre ahorro anual estimado; no considera financiamiento, mantenimiento, degradación, tarifas futuras ni cargos fijos.',
       'Estimación simplificada con condiciones constantes: 365 días por año y 365/12 días por mes. El ahorro se limita al consumo y no incluye cargos fijos ni créditos por excedentes. No garantiza ahorro real, espacio suficiente en el techo ni compatibilidad eléctrica de modelos. No se realizó una compra ni un cobro.',
       'Modelos: https://www.syscom.mx/categories/66416','',
       'FLUCCOT · Cotizador de celdas solares · Proyecto académico TE1020 · A01744478'
@@ -172,14 +187,15 @@
   }
   function renderFinal(summary){
     if($('quoteFinal').hidden)return;
-    const result=currentEstimate();
+    const result=currentEstimate(),payback=renderPayback(summary,result);
     $('quoteFinalContent').innerHTML=`
       <div class="proposal-brand"><div class="proposal-logo" aria-label="FLUCCOT"><svg class="proposal-logo-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span>FLU<strong>CCOT</strong></span></div><p>Franklin Iribe<br>Teléfono: contacto por confirmar</p><span>Propuesta técnico comercial · ${new Intl.DateTimeFormat('es-MX',{dateStyle:'long'}).format(new Date())}</span></div>
       <ul class="final-products">${summary.items.map(item=>`<li><div><strong>${item.quantity} × pallet ${item.brand} ${item.name}</strong><span>${item.model}</span><span>${item.panels} paneles (${item.units} por pallet) · ${item.watts} Wp por panel · ${money(item.price)} por pallet + IVA</span></div><b>${money(item.subtotal)} MXN<br><small>antes de IVA</small></b></li>`).join('')}</ul>
       <div class="final-price-breakdown"><p>${summary.packages} pallets · ${summary.count} paneles · ${number(summary.watts/1000,2)} kWp</p><div><span>Subtotal</span><b>${money(summary.subtotal)} MXN</b></div><div><span>IVA calculado (16 %)</span><b>${money(summary.tax)} MXN</b></div><div class="final-grand-total"><span>Total con IVA</span><strong>${money(summary.total)} MXN</strong></div></div>
-      <div class="final-totals"><p><span>Ahorro estimado al mes</span><strong>${valid?money(result.monthlySavings)+' MXN':'Datos por corregir'}</strong></p><p><span>Ahorro estimado al año</span><strong>${valid?money(result.annualSavings)+' MXN':'Datos por corregir'}</strong></p></div>
+      <div class="final-totals"><p><span>Ahorro estimado al mes</span><strong>${valid?money(result.monthlySavings)+' MXN':'Datos por corregir'}</strong></p><p><span>Ahorro estimado al año</span><strong>${valid?money(result.annualSavings)+' MXN':'Datos por corregir'}</strong></p><p><span>Recuperación simple estimada</span><strong>${payback.years===null?'No calculable':`${number(payback.years,2)} años`}</strong></p></div>
+      <p class="final-assumptions">Inversión inicial usada: ${money(payback.amount)} MXN. Empieza con los paneles seleccionados; puedes editarla para incluir el costo de un sistema completo.</p>
       <p class="final-assumptions">Escenario: ${settings.consumption} kWh/mes · ${money(settings.tariff)}/kWh · ${settings.sun} h de sol pico/día · rendimiento ${settings.performance} % · aprovechamiento ${settings.use} %. Datos editables; resultados aproximados.</p>
-      <p class="final-assumptions">Solo pallets de paneles. Precios de las capturas de SYSCOM compartidas el 1 de diciembre de 2026, sujetos a confirmación. Total con IVA calculado al 16 %. Instalación, inversor, estructura, protecciones y envío no incluidos. El resumen descargado incluye las hipótesis y los límites del cálculo.</p>
+      <p class="final-assumptions">La inversión de referencia inicia con los pallets y el IVA calculado al 16 %; no incluye inversor, batería, estructura, instalación, protecciones ni envío, salvo que ajustes el campo de inversión. La recuperación simple divide esa inversión entre el ahorro anual estimado y supone condiciones constantes; no considera financiamiento, mantenimiento, degradación, cargos fijos ni cambios tarifarios. No es una garantía financiera.</p>
       <div class="proposal-brand proposal-signoff"><strong>FLUCCOT · Franklin Iribe</strong><span>Cotizador de celdas solares · Proyecto académico TE1020 · A01744478</span><span>Teléfono: contacto por confirmar</span></div>`;
     $('downloadQuote').disabled=!valid||!summary.count;$('copyQuote').disabled=!valid||!summary.count;
     if(!$('quoteCopyFallback').hidden)$('quoteCopyFallback').value=quoteText();
