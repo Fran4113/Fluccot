@@ -104,10 +104,28 @@
     $('classArrayImp').textContent=`${number(imp*strings,2)} A`;$('classArrayLimits').textContent=`${number(voc*series,2)} V / ${number(isc*strings,2)} A`;
     $('classArrayElectricPower').textContent=`${number(product.watts*modules,0)} W`;
   }
+  function renderInverterCheck(){
+    const product=selectedClassPanel(),series=Number($('classSeries').value),strings=Number($('classStrings').value),[vmp,imp,voc,isc]=['classVmp','classImp','classVoc','classIsc'].map(id=>Number($(id).value));
+    const box=$('inverterCheck'),title=$('inverterCheckTitle'),message=$('inverterCheckText');
+    const valid=[vmp,imp,voc,isc].every(value=>Number.isFinite(value)&&value>0)&&Number.isInteger(series)&&series>0&&Number.isInteger(strings)&&strings>0;
+    box.classList.remove('is-compatible','is-incompatible');
+    if(!valid){title.textContent='Compatibilidad pendiente';message.textContent='Completa Vmp, Imp, Voc e Isc de la ficha del módulo para comparar.';return;}
+    const stringVmp=vmp*series,stringVoc=voc*series,currentPerTracker=imp,shortCircuitPerTracker=isc,power=product.watts*series*strings;
+    const issues=[];
+    if(stringVmp<100||stringVmp>560)issues.push(`Vmp de string ${number(stringVmp,1)} V fuera del MPPT 100–560 V`);
+    if(stringVoc>600)issues.push(`Voc de string ${number(stringVoc,1)} V supera 600 V`);
+    if(currentPerTracker>16)issues.push(`Imp ${number(currentPerTracker,2)} A supera 16 A por MPPT`);
+    if(shortCircuitPerTracker>24)issues.push(`Isc ${number(shortCircuitPerTracker,2)} A supera 24 A por MPPT`);
+    if(strings>2)issues.push('más de 2 ramas: excede sus 2 entradas MPPT (1 string por MPPT)');
+    if(power>10000)issues.push(`potencia ${number(power,0)} Wp supera 10,000 Wp recomendados`);
+    if(issues.length){title.textContent='No compatible con esta configuración';message.textContent=issues.join('; ')+'.';box.classList.add('is-incompatible');return;}
+    title.textContent='Compatible en esta revisión STC';message.textContent=`${series} en serie × ${strings} ${strings===1?'rama':'ramas'}: ${number(power/1000,2)} kWp, Vmp ${number(stringVmp,1)} V, Voc ${number(stringVoc,1)} V, Imp ${number(currentPerTracker,2)} A y Isc ${number(shortCircuitPerTracker,2)} A por MPPT.`;box.classList.add('is-compatible');
+  }
   ['classSunHours','classPerformance','classSelfUse','classSchoolDays','classLampQty','classLampWatts','classLampHours','classFanQty','classFanWatts','classFanHours','classProjectorQty','classProjectorWatts','classProjectorHours'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
   $('classPanelModel').innerHTML=model.catalog.map(product=>`<option value="${product.id}">${product.brand} · ${product.watts} Wp · ${product.name}</option>`).join('');
-  $('classPanelModel').addEventListener('change',()=>{syncElectricalSpecs();renderClassroomCase();renderClassroomArray();});
-  ['classVmp','classImp','classVoc','classIsc','classSeries','classStrings'].forEach(id=>$(id).addEventListener('input',renderClassroomArray));
+  $('classPanelModel').addEventListener('change',()=>{syncElectricalSpecs();renderClassroomCase();renderClassroomArray();renderInverterCheck();});
+  ['classVmp','classImp','classVoc','classIsc','classSeries','classStrings'].forEach(id=>$(id).addEventListener('input',()=>{renderClassroomArray();renderInverterCheck();}));
+  $('applyInverterExample').addEventListener('click',()=>{$('classSeries').value='9';$('classStrings').value='1';renderClassroomArray();renderInverterCheck();});
   $('loadClassroomCase').addEventListener('click',()=>{
     $('monthlyConsumption').value=classroomDemand().toFixed(1);$('electricityRate').value='3';
     $('solarHours').value=$('classSunHours').value;$('systemPerformance').value=$('classPerformance').value;$('selfUse').value=$('classSelfUse').value;
@@ -163,5 +181,5 @@
   $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
   $('downloadQuote').addEventListener('click',()=>window.print());
   $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
-  render();syncElectricalSpecs();renderClassroomCase();renderClassroomArray();
+  render();syncElectricalSpecs();renderClassroomCase();renderClassroomArray();renderInverterCheck();
 })();
