@@ -9,7 +9,7 @@
   <!-- Photon Labs: portada, ilustraciones y escena solar. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23071b35'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23ffbb0b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=solar3">
-  <link rel="stylesheet" href="cotizador.css?v=solar3">
+  <link rel="stylesheet" href="cotizador.css?v=solar4">
 </head>
 <body>
   <a class="skip-link" href="#tecnologia">Saltar al contenido</a>
@@ -133,12 +133,22 @@
       </div>
 
       <section class="home-settings" aria-labelledby="settingsTitle"><div class="settings-intro"><p class="eyebrow">Ponlo en tu contexto</p><h3 id="settingsTitle">Cada casa usa la luz a su manera.</h3><p>Empezamos con datos de ejemplo. Cámbialos por los de tu recibo para explorar tu caso; la tarifa ingresada no es una tarifa oficial de CFE.</p></div><div class="settings-fields">
-        <div class="quote-field"><label for="monthlyConsumption">Tu consumo mensual</label><div class="input-unit"><input id="monthlyConsumption" type="number" min="0" max="100000" step="1" value="300" inputmode="decimal" required><span>kWh</span></div><small>Si tu recibo es bimestral, divide los kWh entre dos.</small></div>
+        <div class="quote-field"><label for="monthlyConsumption">Tu consumo mensual</label><div class="input-unit"><input id="monthlyConsumption" type="number" min="0" max="100000" step=".1" value="300" inputmode="decimal" required><span>kWh</span></div><small>Si tu recibo es bimestral, divide los kWh entre dos.</small></div>
         <div class="quote-field"><label for="electricityRate">Costo de la energía</label><div class="input-unit"><input id="electricityRate" type="number" min="0" max="100" step=".01" value="3" inputmode="decimal" required><span>MXN/kWh</span></div><small>Precio por kWh que usarás en esta estimación.</small></div>
         <div class="quote-field"><label for="solarHours">Sol equivalente al día <output for="solarHours" id="solarHoursValue">5 h</output></label><input id="solarHours" type="range" min="0" max="8" step=".5" value="5"><small>Horas de sol pico. No son las horas que dura el día.</small></div>
         <div class="quote-field"><label for="selfUse">Energía solar que aprovechas <output for="selfUse" id="selfUseValue">80 %</output></label><input id="selfUse" type="range" min="0" max="100" step="5" value="80"><small>Solo esta parte de la producción se cuenta como ahorro.</small></div>
         <p class="settings-error" id="settingsError" role="status" hidden>Revisa el consumo y el costo por kWh: escribe números válidos dentro de los límites indicados.</p>
       </div></section>
+      <section class="classroom-case" id="caso-aula" aria-labelledby="classroomTitle">
+        <div class="classroom-intro"><p class="eyebrow">Caso listo para el aula</p><h3 id="classroomTitle">¿Qué puede aportar un panel a un salón?</h3><p>Explora un ejemplo sencillo: estima el consumo de un aula, cambia las condiciones solares y observa cuánto de esa energía podría cubrir un módulo.</p></div>
+        <div class="classroom-content">
+          <div class="classroom-loads"><h4>Consumo mensual estimado del salón</h4><ul><li><span>8 lámparas LED · 18 W · 5 h/día · 20 días</span><strong>14.4 kWh</strong></li><li><span>2 ventiladores · 70 W · 5 h/día · 20 días</span><strong>14.0 kWh</strong></li><li><span>Proyector · 250 W · 3 h/día · 20 días</span><strong>15.0 kWh</strong></li></ul><p class="classroom-total">Total del escenario <strong>43.4 kWh/mes</strong></p></div>
+          <div class="classroom-controls"><h4>Prueba distintas condiciones</h4><div class="quote-field"><label for="classSunHours">Sol pico diario <output id="classSunValue" for="classSunHours">5 h</output></label><input id="classSunHours" type="range" min="0" max="8" step=".5" value="5"></div><div class="quote-field"><label for="classPerformance">Rendimiento del sistema <output id="classPerformanceValue" for="classPerformance">80 %</output></label><input id="classPerformance" type="range" min="50" max="100" step="5" value="80"></div><div class="quote-field"><label for="classSelfUse">Energía que coincide con el horario escolar <output id="classUseValue" for="classSelfUse">80 %</output></label><input id="classSelfUse" type="range" min="0" max="100" step="5" value="80"></div></div>
+          <div class="classroom-results" aria-live="polite"><div><span>Producción del módulo</span><strong id="classProduction">65.7 kWh/mes</strong></div><div><span>Consumo cubierto en este escenario</span><strong id="classCoverage">100 %</strong></div><div><span>Ahorro estimado al mes</span><strong id="classMonthlySaving">$130.20 MXN</strong></div><div><span>En un año similar</span><strong id="classAnnualSaving">$1,562.40 MXN</strong></div></div>
+        </div>
+        <p class="classroom-note">Supuestos didácticos: 1 módulo LONGi de 540 Wp, energía a $3.00 MXN/kWh y 20 días de clase al mes. El catálogo vende pallets completos; este ejemplo usa un solo módulo para explicar el cálculo. Los resultados reales dependen de la instalación, el clima y el consumo.</p>
+        <div class="classroom-action"><button type="button" class="button button-gold" id="loadClassroomCase">Usar consumo del aula en el cotizador</button><p id="classroomStatus" role="status">Al llevarlo al cotizador se conservan los paneles que ya seleccionaste; el cálculo de compra usa el total de esos pallets.</p></div>
+      </section>
       <details class="quote-method"><summary>¿Cómo se obtiene el ahorro?</summary><div><p>Potencia de los paneles × horas de sol pico × días × rendimiento = energía estimada. Usamos 365 días al año y un mes promedio de 365 ÷ 12 días.</p><div class="quote-field"><label for="systemPerformance">Rendimiento del sistema <output for="systemPerformance" id="systemPerformanceValue">80 %</output></label><input id="systemPerformance" type="range" min="0" max="100" step="5" value="80"></div><p>Después contamos la parte que aprovechas, sin superar tu consumo mensual, y la multiplicamos por el costo por kWh. El ahorro anual equivale a 12 meses iguales.</p><p>Es una aproximación: el clima, la orientación, la sombra, las pérdidas y el esquema de facturación cambian los resultados. No calcula pagos por excedentes ni elimina cargos fijos. Combinar modelos en el carrito no confirma su compatibilidad eléctrica. La casa es ilustrativa y no comprueba el espacio real del techo.</p><a href="https://pvwatts.nlr.gov/docs/en/help_results_interpret.php" target="_blank" rel="noopener noreferrer">Más sobre los límites de una estimación solar</a></div></details>
 
       <section class="quote-final" id="quoteFinal" aria-labelledby="quoteFinalTitle" hidden><div class="final-heading"><div><p class="eyebrow section-tag">Todo en un mismo lugar</p><h3 id="quoteFinalTitle" tabindex="-1">Tu cotización de referencia</h3></div><button class="button button-line" id="closeQuote" type="button">Cerrar resumen</button></div><div id="quoteFinalContent"></div><div class="final-actions"><button class="button button-gold" type="button" id="downloadQuote">Descargar resumen</button><button class="button button-line" type="button" id="copyQuote">Copiar cotización</button></div><p id="quoteExportStatus" role="status"></p><label class="sr-only" for="quoteCopyFallback">Cotización lista para copiar</label><textarea id="quoteCopyFallback" readonly hidden></textarea></section>
@@ -169,7 +179,7 @@
   <footer class="footer"><div class="container footer-inner"><a class="brand fluccot-brand" href="#inicio" aria-label="FLUCCOT, inicio"><svg class="brand-mark" aria-hidden="true"><use href="#sun-symbol"/></svg><span class="brand-name">FLU<span>CCOT</span></span></a><p>FLUCCOT · Franklin Iribe · Proyecto académico TE1020 · A01744478</p><a class="back-top" href="#inicio">VOLVER ARRIBA</a></div></footer>
   <script src="site-effects.js?v=solar3" defer></script>
   <script src="quote-model.js?v=solar3" defer></script>
-  <script src="cotizador.js?v=solar3" defer></script>
+  <script src="cotizador.js?v=solar4" defer></script>
   <script src="page-transitions.js?v=solar3" defer></script>
 </body>
 </html>

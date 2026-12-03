@@ -63,6 +63,23 @@
     $('excessNote').textContent=`La producción estimada supera tu consumo mensual. El ahorro está limitado a lo que consumes; agregar más pallets no aumenta automáticamente el ahorro. Esta selección incluye ${summary.count} paneles.`;
     $('solarHoursValue').textContent=number(settings.sun)+' h';$('selfUseValue').textContent=settings.use+' %';$('systemPerformanceValue').textContent=settings.performance+' %';
   }
+  function renderClassroomCase(){
+    const sun=Number($('classSunHours').value),performance=Number($('classPerformance').value),use=Number($('classSelfUse').value);
+    const result=model.estimate(540,{consumption:43.4,tariff:3,sun,performance,use});
+    $('classSunValue').textContent=number(sun)+' h';$('classPerformanceValue').textContent=performance+' %';$('classUseValue').textContent=use+' %';
+    $('classProduction').textContent=number(result.monthlyKwh)+' kWh/mes';$('classCoverage').textContent=number(result.coverage)+' %';
+    $('classMonthlySaving').textContent=money(result.monthlySavings);$('classAnnualSaving').textContent=money(result.annualSavings);
+  }
+  ['classSunHours','classPerformance','classSelfUse'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
+  $('loadClassroomCase').addEventListener('click',()=>{
+    $('monthlyConsumption').value='43.4';$('electricityRate').value='3';
+    $('solarHours').value=$('classSunHours').value;$('systemPerformance').value=$('classPerformance').value;$('selfUse').value=$('classSelfUse').value;
+    Object.keys(inputs).forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));
+    $('classroomStatus').textContent='Listo: consumo y supuestos del aula cargados. Tu selección de pallets se conservó.';
+    $('classroomStatus').classList.add('classroom-status-active');
+    $('classroomStatus').setAttribute('aria-live','polite');
+    $('cotizacion').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+  });
   function quoteText(){
     const summary=model.summarize(cart),result=currentEstimate();
     return [
@@ -109,5 +126,5 @@
   $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
   $('downloadQuote').addEventListener('click',()=>window.print());
   $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
-  render();
+  render();renderClassroomCase();
 })();
