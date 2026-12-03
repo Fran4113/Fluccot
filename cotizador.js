@@ -63,16 +63,35 @@
     $('excessNote').textContent=`La producción estimada supera tu consumo mensual. El ahorro está limitado a lo que consumes; agregar más pallets no aumenta automáticamente el ahorro. Esta selección incluye ${summary.count} paneles.`;
     $('solarHoursValue').textContent=number(settings.sun)+' h';$('selfUseValue').textContent=settings.use+' %';$('systemPerformanceValue').textContent=settings.performance+' %';
   }
+  function classroomDemand(){
+    const safe=(id,max)=>{const value=Number($(id).value);return Number.isFinite(value)?Math.min(max,Math.max(0,value)):0;};
+    const days=safe('classSchoolDays',31);
+    const equipment=[['classLamp', 'classLampEnergy'],['classFan','classFanEnergy'],['classProjector','classProjectorEnergy']];
+    const limits={classLamp:[100,1000,24],classFan:[100,3000,24],classProjector:[100,5000,24]};
+    return equipment.reduce((sum,[prefix,outputId])=>{const [maxQty,maxWatts,maxHours]=limits[prefix],qty=safe(`${prefix}Qty`,maxQty),watts=safe(`${prefix}Watts`,maxWatts),hours=safe(`${prefix}Hours`,maxHours),kwh=qty*watts*hours*days/1000;$(outputId).textContent=`${number(kwh)} kWh`;return sum+kwh;},0);
+  }
   function renderClassroomCase(){
     const sun=Number($('classSunHours').value),performance=Number($('classPerformance').value),use=Number($('classSelfUse').value);
-    const result=model.estimate(540,{consumption:43.4,tariff:3,sun,performance,use});
+    const product=model.catalog.find(item=>item.id===$('classPanelModel').value)||model.catalog[0];
+    const monthlyDemand=classroomDemand();
+    const result=model.estimate(product.watts,{consumption:monthlyDemand,tariff:3,sun,performance,use});
+    const usablePerPanel=result.monthlyKwh*use/100,requiredPanels=monthlyDemand===0?0:usablePerPanel>0?Math.ceil(monthlyDemand/usablePerPanel):null;
+    const pallets=requiredPanels?Math.ceil(requiredPanels/product.units):0;
     $('classSunValue').textContent=number(sun)+' h';$('classPerformanceValue').textContent=performance+' %';$('classUseValue').textContent=use+' %';
+    $('classMonthlyUse').textContent=`${number(monthlyDemand)} kWh/mes`;
     $('classProduction').textContent=number(result.monthlyKwh)+' kWh/mes';$('classCoverage').textContent=number(result.coverage)+' %';
     $('classMonthlySaving').textContent=money(result.monthlySavings);$('classAnnualSaving').textContent=money(result.annualSavings);
+    $('classModelDetails').textContent=`${product.brand} ${product.watts} Wp · ${product.units} módulos por pallet · ${money(product.price)} por pallet antes de IVA.`;
+    $('classPanelCount').textContent=requiredPanels===null?'No disponible con estas condiciones':`${requiredPanels} ${requiredPanels===1?'módulo':'módulos'}`;
+    $('classArrayPower').textContent=requiredPanels===null?'—':`${number(product.watts*requiredPanels/1000,2)} kWp`;
+    $('classPalletEquivalent').textContent=requiredPanels===null?'—':`${pallets} ${pallets===1?'pallet':'pallets'} · ${pallets*product.units} módulos`;
+    $('classPalletQuote').textContent=requiredPanels===null?'Aumenta las horas de sol o el aprovechamiento para calcular.':`${money(pallets*product.price*1.16)} MXN con IVA estimado`;
   }
-  ['classSunHours','classPerformance','classSelfUse'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
+  ['classSunHours','classPerformance','classSelfUse','classSchoolDays','classLampQty','classLampWatts','classLampHours','classFanQty','classFanWatts','classFanHours','classProjectorQty','classProjectorWatts','classProjectorHours'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
+  $('classPanelModel').innerHTML=model.catalog.map(product=>`<option value="${product.id}">${product.brand} · ${product.watts} Wp · ${product.name}</option>`).join('');
+  $('classPanelModel').addEventListener('change',renderClassroomCase);
   $('loadClassroomCase').addEventListener('click',()=>{
-    $('monthlyConsumption').value='43.4';$('electricityRate').value='3';
+    $('monthlyConsumption').value=classroomDemand().toFixed(1);$('electricityRate').value='3';
     $('solarHours').value=$('classSunHours').value;$('systemPerformance').value=$('classPerformance').value;$('selfUse').value=$('classSelfUse').value;
     Object.keys(inputs).forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));
     $('classroomStatus').textContent='Listo: consumo y supuestos del aula cargados. Tu selección de pallets se conservó.';
