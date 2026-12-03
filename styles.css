@@ -1400,7 +1400,27 @@
 .quote-final .final-heading{border-color:#cbd9e5}
 .quote-final .button-line{color:var(--fluccot-blue);border-color:#8ca6b9}
 .solar-transition .transition-cell{box-shadow:inset 1px 1px 0 #0868b650}
-@media(max-width:520px){.fluccot-brand img{width:156px;max-height:48px}}
+/* FLUCCOT: contraste y colores de marca consistentes en cada sección. */
+.fluccot-brand{gap:10px}
+.fluccot-brand .brand-mark{color:var(--fluccot-yellow)}
+.fluccot-brand .brand-name{font-size:1.35rem;letter-spacing:.045em;color:#fff}
+.fluccot-brand .brand-name span{color:var(--fluccot-yellow)}
+.footer .fluccot-brand .brand-mark{color:var(--fluccot-yellow)}
+.experience-section{background:#eaf2f8}
+.experience-card{background:#f8fbfd;border-color:#c7ddeb}
+.experience-card.panel-experience{background:#f0f7eb;border-color:#c6dfb8}
+.application:nth-child(3) .application-art{background:#e1edf6}
+.gallery-section,.catalog-section{background:#f1f6fa}
+.photo-controls button[aria-pressed=true]{background:var(--fluccot-blue);color:#fff}
+.solar-transition .transition-cell{background:var(--fluccot-blue)}
+@media(max-width:520px){.fluccot-brand .brand-name{font-size:1.2rem}}
+/* Ajustes finales FLUCCOT: prevalecen también sobre las reglas responsive anteriores. */
+.experience-section{background:#eaf2f8!important}
+.experience-card{background:#f8fbfd!important;border-color:#c7ddeb!important}
+.experience-card.panel-experience{background:#f0f7eb!important;border-color:#c6dfb8!important}
+.application:nth-child(3) .application-art{background:#e1edf6!important}
+.section-tag{color:var(--fluccot-solar)!important}
+.footer .brand-name{font-size:1.35rem}
 body{font-size:1rem}p{line-height:1.75}button,input,select,textarea{font:inherit}button:disabled{cursor:default;opacity:.65}[hidden]{display:none!important}
 .button,.nav-links,.nav-contact,.small-button,.mobile-menu,.text-link{font-size:.875rem}.button{min-height:48px}.small-button{min-height:44px;padding:8px 11px}.nav-links{gap:24px}.nav-contact{background:var(--gold);color:var(--navy);border:0;font-weight:650;min-height:44px}.nav-links .nav-contact{padding:10px 17px}.nav-contact:hover{background:#ffd17b}.nav-links a::after{display:none}
 .hero-copy .eyebrow,.eyebrow,.scene-kicker,.step-heading,.art-label,.mini-label{font-size:.75rem;letter-spacing:.09em}.hero-footnote,.hero-floor .container{font-size:.75rem}.hero-inner{gap:30px;min-height:780px;padding-bottom:112px}.hero-description{font-size:1.0625rem;max-width:460px}h1{font-size:clamp(48px,5.1vw,72px);letter-spacing:-.055em}.solar-stage{height:620px}.hero{min-height:unset}.scene{inset:-25px -30px 125px}.scene-kicker{top:0;left:5px}.scene-kicker span{font-size:.75rem}.scene-hint{top:auto;bottom:225px;left:16px;font-size:.75rem}.scene-control{left:0;right:0;bottom:0;padding:20px}.control-heading,.control-heading output{font-size:.875rem}.control-bottom{align-items:flex-start;gap:10px}.power{font-size:.875rem}.power strong{font-size:1.8rem}.power small{font-size:1rem}.model-note{font-size:.75rem;line-height:1.65;color:#c1d3df}.model-note a{text-decoration:underline;text-underline-offset:3px}.scene-label{top:48px;right:-5px;max-width:140px;font-size:.75rem}.scene-label strong{font-size:.875rem}.scene-label::before{display:none}.home-load{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--gold)}.home-load svg{filter:drop-shadow(0 0 10px #f2b54455);transition:color .2s}.home-load span{color:#bed2de}.home-load.is-off{color:#8da4b4}.home-load.is-off svg{filter:none}
