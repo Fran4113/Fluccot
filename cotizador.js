@@ -87,9 +87,27 @@
     $('classPalletEquivalent').textContent=requiredPanels===null?'—':`${pallets} ${pallets===1?'pallet':'pallets'} · ${pallets*product.units} módulos`;
     $('classPalletQuote').textContent=requiredPanels===null?'Aumenta las horas de sol o el aprovechamiento para calcular.':`${money(pallets*product.price*1.16)} MXN con IVA estimado`;
   }
+  function selectedClassPanel(){return model.catalog.find(item=>item.id===$('classPanelModel').value)||model.catalog[0];}
+  function syncElectricalSpecs(){
+    const product=selectedClassPanel(),specs=product.electrical;
+    for(const [id,key] of [['classVmp','vmp'],['classImp','imp'],['classVoc','voc'],['classIsc','isc']])$(id).value=specs?String(specs[key]):'';
+    const source=$('classDatasheet');source.hidden=!product.datasheet;if(product.datasheet)source.href=product.datasheet;
+    $('classArrayWarning').textContent=specs?'Ejemplo didáctico: verifica límites del inversor, temperatura mínima, protecciones y normativa antes de diseñar una instalación real.':`No hay datos eléctricos verificados aquí para ${product.model}. Captura Vmp, Imp, Voc e Isc de su ficha técnica para calcular el arreglo.`;
+  }
+  function renderClassroomArray(){
+    const product=selectedClassPanel(),series=Number($('classSeries').value),strings=Number($('classStrings').value);
+    const values=['classVmp','classImp','classVoc','classIsc'].map(id=>Number($(id).value));
+    const valid=values.every(value=>Number.isFinite(value)&&value>0)&&Number.isInteger(series)&&series>=1&&series<=30&&Number.isInteger(strings)&&strings>=1&&strings<=20;
+    if(!valid){for(const id of ['classArrayModules','classArrayVmp','classArrayImp','classArrayLimits','classArrayElectricPower'])$(id).textContent='—';return;}
+    const [vmp,imp,voc,isc]=values,modules=series*strings;
+    $('classArrayModules').textContent=String(modules);$('classArrayVmp').textContent=`${number(vmp*series,2)} V`;
+    $('classArrayImp').textContent=`${number(imp*strings,2)} A`;$('classArrayLimits').textContent=`${number(voc*series,2)} V / ${number(isc*strings,2)} A`;
+    $('classArrayElectricPower').textContent=`${number(product.watts*modules,0)} W`;
+  }
   ['classSunHours','classPerformance','classSelfUse','classSchoolDays','classLampQty','classLampWatts','classLampHours','classFanQty','classFanWatts','classFanHours','classProjectorQty','classProjectorWatts','classProjectorHours'].forEach(id=>$(id).addEventListener('input',renderClassroomCase));
   $('classPanelModel').innerHTML=model.catalog.map(product=>`<option value="${product.id}">${product.brand} · ${product.watts} Wp · ${product.name}</option>`).join('');
-  $('classPanelModel').addEventListener('change',renderClassroomCase);
+  $('classPanelModel').addEventListener('change',()=>{syncElectricalSpecs();renderClassroomCase();renderClassroomArray();});
+  ['classVmp','classImp','classVoc','classIsc','classSeries','classStrings'].forEach(id=>$(id).addEventListener('input',renderClassroomArray));
   $('loadClassroomCase').addEventListener('click',()=>{
     $('monthlyConsumption').value=classroomDemand().toFixed(1);$('electricityRate').value='3';
     $('solarHours').value=$('classSunHours').value;$('systemPerformance').value=$('classPerformance').value;$('selfUse').value=$('classSelfUse').value;
@@ -145,5 +163,5 @@
   $('closeQuote').addEventListener('click',()=>{$('quoteFinal').hidden=true;$('buildQuote').focus();});
   $('downloadQuote').addEventListener('click',()=>window.print());
   $('copyQuote').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(quoteText());$('quoteExportStatus').textContent='Cotización copiada.';}catch{$('quoteCopyFallback').hidden=false;$('quoteCopyFallback').value=quoteText();$('quoteCopyFallback').focus();$('quoteCopyFallback').select();$('quoteExportStatus').textContent='Selecciona y copia el resumen de abajo.';}});
-  render();renderClassroomCase();
+  render();syncElectricalSpecs();renderClassroomCase();renderClassroomArray();
 })();
