@@ -98,12 +98,16 @@
   .proposal-cover{margin:0 0 18px;padding:14px 16px;background:#f1f6fa!important}
   .proposal-section{margin:18px 0;padding-top:14px}
   .proposal-section h4{font-size:13pt}
+  .proposal-limits li{margin:3px 0;line-height:1.45}
+  .proposal-explainer{break-inside:avoid;page-break-inside:avoid}
   .proposal-kicker{break-after:avoid-page;page-break-after:avoid}
   .proposal-subheading{break-after:avoid-page;page-break-after:avoid}
   .proposal-metric-grid article,.proposal-chart,.proposal-table tr,.final-products li,.final-price-breakdown,.proposal-check{break-inside:avoid;page-break-inside:avoid}
   .final-totals p{break-inside:avoid;page-break-inside:avoid}
   .proposal-chart-track{border-color:#afc2d1}
-  .proposal-signoff{break-inside:avoid;page-break-inside:avoid;margin-top:20px}
+  /* The cover already carries the brand, author and contact line. Omitting the
+     repeated sign-off in print prevents a nearly empty trailing A4 page. */
+  .proposal-signoff{display:none!important}
   .final-print-note{display:none!important}
   .final-print-note,.proposal-cover p{color:#394b5a!important}
 }
