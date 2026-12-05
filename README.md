@@ -31,4 +31,4 @@ Ejecuta `node --test tests/models.test.cjs` desde esta carpeta. Las pruebas cubr
 
 ## Publicación
 
-El repositorio es `fran4113/photon-labs-a01744478`; GitHub Pages sirve la raíz de `main`. **Pedir autorización explícita al propietario antes de cada subida.** Conservar juntos los HTML, CSS, JavaScript y `assets`.
+El repositorio es `Fran4113/Fluccot`; GitHub Pages sirve la raíz de `main`. **Pedir autorización explícita al propietario antes de cada subida.** Conservar juntos los HTML, CSS, JavaScript y `assets`.
